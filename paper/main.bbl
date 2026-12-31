@@ -1,0 +1,343 @@
+\begin{thebibliography}{42}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Agrahari et~al.(2026)Agrahari, Kumar, and Sanasam]{agrahari2026bhaid}
+Shifali Agrahari, Sujit Kumar, and Ranbir~Singh Sanasam.
+\newblock {BHAID}: A dataset of {LLM}-generated text in {Indian} languages with
+  a dual contrastive learning framework for detection.
+\newblock In \emph{Findings of the Association for Computational Linguistics:
+  IJCNLP-AACL 2026}, page 1850\symbol{45}1871. Association for Computational
+  Linguistics, 2026.
+\newblock \doi{10.18653/2026.findings-aacl.92}.
+\newblock URL \url{https://aclanthology.org/2026.findings-aacl.92/}.
+
+\bibitem[Almohaimeed et~al.(2025)Almohaimeed, Almohaimeed, Jari, Alobaid, and
+  Alotaibi]{almohaimeed2025arapt}
+Saleh Almohaimeed, Saad Almohaimeed, Mousa Jari, Khaled~A. Alobaid, and Fahad
+  Alotaibi.
+\newblock {AI} text detectors and the misclassification of slightly polished
+  {Arabic} text, 2025.
+\newblock arXiv:2511.16690.
+
+\bibitem[Bao et~al.(2024)Bao, Zhao, Teng, Yang, and Zhang]{bao2024fast}
+Guangsheng Bao, Yanbin Zhao, Zhiyang Teng, Linyi Yang, and Yue Zhang.
+\newblock Fast-{D}etect{GPT}: Efficient zero-shot detection of
+  machine-generated text via conditional probability curvature.
+\newblock In \emph{International Conference on Learning Representations}, 2024.
+
+\bibitem[Basu(2026)]{basu2026truthlens}
+Krishanu Basu.
+\newblock {TruthLens}: Evaluating {AI}-text detectors on {Romanized} {Hinglish}
+  under iterative paraphrasing.
+\newblock Zenodo, 2026.
+\newblock Published 24 December 2026.
+
+\bibitem[Chen et~al.(2024)Chen, Xiao, Zhang, Luo, Lian, and Liu]{chen2024bgem3}
+Jianlv Chen, Shitao Xiao, Peitian Zhang, Kun Luo, Defu Lian, and Zheng Liu.
+\newblock {M3-Embedding}: Multi-linguality, multi-functionality,
+  multi-granularity text embeddings through self-knowledge distillation, 2024.
+
+\bibitem[Chen et~al.(2026)Chen, Tang, Leng, Huang, Yu, and
+  Chen]{chen2026contradetect}
+Zheng Chen, Jianxiao Tang, Mingshuang Leng, Haohao Huang, Junjie Yu, and Anlong
+  Chen.
+\newblock Position-aware machine-generated text detection via contrastive
+  likelihood trajectories, 2026.
+\newblock arXiv:2612.10386.
+
+\bibitem[Chernikov et~al.(2026)Chernikov, Ptitsyn, and
+  Burlova]{chernikov2026wattle}
+Oleg Chernikov, Evgenii Ptitsyn, and Albina Burlova.
+\newblock {PAWN}++ in the wild: {E}valuating {AI}-generated text detection on
+  the web.
+\newblock In \emph{Proceedings of the 13th Web-as-Corpus Workshop}, page
+  282\symbol{45}296. Association for Computational Linguistics, 2026.
+\newblock \doi{10.18653/2026.wac-1.25}.
+\newblock URL \url{https://aclanthology.org/2026.wac-1.25/}.
+
+\bibitem[Devalla et~al.(2026)Devalla, Wu, Dokuparthi, Yaluru, Rodriguez, Chao,
+  and Wong]{devalla2026indicdetect}
+Bhaskar~Ganesh Devalla, Junchao Wu, Nilesh Dokuparthi, Greeshma Yaluru,
+  Tatiana~Muniz Rodriguez, Lidia~S. Chao, and Derek~F. Wong.
+\newblock {IndicDetect}: Evaluating cross-lingual {LLM}-generated text
+  detection for {Hindi}, {Telugu}, and {Tamil}, 2026.
+\newblock arXiv:2608.29919.
+
+\bibitem[Dugan et~al.(2024)Dugan, Hwang, Trhl{\'i}k, Ludan, Zhu, Xu, Ippolito,
+  and Callison-Burch]{dugan2024raid}
+Liam Dugan, Alyssa Hwang, Filip Trhl{\'i}k, Josh~Magnus Ludan, Andrew Zhu,
+  Hainiu Xu, Daphne Ippolito, and Chris Callison-Burch.
+\newblock {RAID}: A shared benchmark for robust evaluation of machine-generated
+  text detectors.
+\newblock In \emph{Proceedings of the 62nd Annual Meeting of the Association
+  for Computational Linguistics (Volume 1: Long Papers)}, page
+  12463\symbol{45}12492. Association for Computational Linguistics, 2024.
+\newblock \doi{10.18653/v1/2024.acl-long.674}.
+
+\bibitem[Dycke et~al.(2026)Dycke, Sakharova, Daheim, and
+  Gurevych]{dycke2026aitdna}
+Nils Dycke, Marina Sakharova, Nico Daheim, and Iryna Gurevych.
+\newblock ``{Y}our {AI} text is not mine'': {R}edefining and {E}valuating
+  {AI}-generated text detection under realistic assumptions, 2026.
+\newblock arXiv:2606.04906.
+
+\bibitem[Gamb{\"a}ck and Das(2016)]{gamback2016comparing}
+Bj{\"o}rn Gamb{\"a}ck and Amitava Das.
+\newblock Comparing the level of code-switching in corpora.
+\newblock In \emph{Proceedings of the Tenth International Conference on
+  Language Resources and Evaluation ({LREC}'16)}. European Language Resources
+  Association ({ELRA}), 2016.
+
+\bibitem[Glickenhaus et~al.(2026{\natexlab{a}})Glickenhaus, Thai, Russell,
+  Masrour, Han, Spero, and Emi]{glickenhaus2026pangram}
+Ben Glickenhaus, Katherine Thai, Jenna Russell, Elyas Masrour, Yue Han, Max
+  Spero, and Bradley Emi.
+\newblock Pangram 4 technical report, 2026{\natexlab{a}}.
+\newblock arXiv:2607.27183.
+
+\bibitem[Glickenhaus et~al.(2026{\natexlab{b}})Glickenhaus, Thai, Spero, Emi,
+  and Aerts]{glickenhaus2026pangram42}
+Ben Glickenhaus, Katherine Thai, Max Spero, Bradley Emi, and Annamieka Aerts.
+\newblock Pangram 4.2 model card.
+\newblock \url{https://www.pangram.com/research/model-card/pangram-4-2},
+  2026{\natexlab{b}}.
+\newblock Released 23 December 2026.
+
+\bibitem[Guo et~al.(2020)Guo, Dai, Vrande{\v{c}}i{\'c}, and
+  Al-Rfou]{guo2020wiki40b}
+Mandy Guo, Zihang Dai, Denny Vrande{\v{c}}i{\'c}, and Rami Al-Rfou.
+\newblock {Wiki-40B}: Multilingual language model dataset.
+\newblock In \emph{Proceedings of the Twelfth Language Resources and Evaluation
+  Conference}, page 2440\symbol{45}2452. European Language Resources
+  Association, 2020.
+\newblock URL \url{https://aclanthology.org/2020.lrec-1.297/}.
+
+\bibitem[Hans et~al.(2024)Hans, Schwarzschild, Cherepanova, Kazemi, Saha,
+  Goldblum, Geiping, and Goldstein]{hans2024binoculars}
+Abhimanyu Hans, Avi Schwarzschild, Valeriia Cherepanova, Hamid Kazemi,
+  Aniruddha Saha, Micah Goldblum, Jonas Geiping, and Tom Goldstein.
+\newblock Spotting {LLMs} with binoculars: Zero-shot detection of
+  machine-generated text.
+\newblock In \emph{Proceedings of the 41st International Conference on Machine
+  Learning}, volume 235 of \emph{Proceedings of Machine Learning Research},
+  page 17519\symbol{45}17537, 2024.
+
+\bibitem[Hasan and Hossain(2026)]{hasan2026codemixed}
+Md.~Imtiaz Hasan and Mehjabin Hossain.
+\newblock Can {AI}-text detectors handle code-mixed language? {A} cross-dataset
+  study on {Hinglish} and {Spanglish}.
+\newblock Zenodo, 2026.
+\newblock Published 20 November 2026.
+
+\bibitem[Hasan et~al.(2021)Hasan, Bhattacharjee, Islam, Mubasshir, Li, Kang,
+  Rahman, and Shahriyar]{hasan2021xlsum}
+Tahmid Hasan, Abhik Bhattacharjee, Md.~Saiful Islam, Kazi Mubasshir, Yuan-Fang
+  Li, Yong-Bin Kang, M.~Sohel Rahman, and Rifat Shahriyar.
+\newblock {XL-Sum}: Large-scale multilingual abstractive summarization for 44
+  languages.
+\newblock In \emph{Findings of the Association for Computational Linguistics:
+  ACL-IJCNLP 2021}, page 4693\symbol{45}4703. Association for Computational
+  Linguistics, 2021.
+\newblock \doi{10.18653/v1/2021.findings-acl.413}.
+\newblock URL \url{https://aclanthology.org/2021.findings-acl.413/}.
+
+\bibitem[Hira and Shahriar(2026)]{hira2026banglishaigt}
+Najmun~Nahar Hira and Mahir~Al Shahriar.
+\newblock {BanglishAIGT}: Detecting {AI}-generated {Banglish} text with
+  explainability and robustness analysis.
+\newblock Zenodo, 2026.
+\newblock Published 16 November 2026.
+
+\bibitem[Holm(1979)]{holm1979simple}
+Sture Holm.
+\newblock A simple sequentially rejective multiple test procedure.
+\newblock \emph{Scandinavian Journal of Statistics}, 6\penalty0 (2):\penalty0
+  65\symbol{45}70, 1979.
+
+\bibitem[Jacobs and Wallach(2021)]{jacobs2021measurement}
+Abigail~Z. Jacobs and Hanna Wallach.
+\newblock Measurement and fairness.
+\newblock In \emph{Proceedings of the 2021 ACM Conference on Fairness,
+  Accountability, and Transparency}, page 375\symbol{45}385. Association for
+  Computing Machinery, 2021.
+\newblock \doi{10.1145/3442188.3445901}.
+
+\bibitem[Kargaran et~al.(2023)Kargaran, Imani, Yvon, and
+  Sch{\"u}tze]{kargaran2023glotlid}
+Amir~Hossein Kargaran, Ayyoob Imani, Fran{\c{c}}ois Yvon, and Hinrich
+  Sch{\"u}tze.
+\newblock {GlotLID}: Language identification for low-resource languages.
+\newblock In \emph{Findings of the Association for Computational Linguistics:
+  EMNLP 2023}. Association for Computational Linguistics, 2023.
+
+\bibitem[Kumar et~al.(2026)Kumar, Agrahari, and Singh]{kumar2026mtrust}
+Sujit Kumar, Shifali Agrahari, and Sanasam~Ranbir Singh.
+\newblock Learning transformation-induced representational differences for
+  multilingual {AI}-generated text detection, 2026.
+\newblock arXiv:2611.39357.
+
+\bibitem[Liang et~al.(2023)Liang, Yuksekgonul, Mao, Wu, and Zou]{liang2023gpt}
+Weixin Liang, Mert Yuksekgonul, Yining Mao, Eric Wu, and James Zou.
+\newblock {GPT} detectors are biased against non-native {English} writers.
+\newblock \emph{Patterns}, 4\penalty0 (7):\penalty0 100779, 2023.
+\newblock \doi{10.1016/j.patter.2023.100779}.
+
+\bibitem[Lucas et~al.(2026)Lucas, Murtagh-White, Uchendu, Al-Lawati, Yamashita,
+  Macko, Srba, Moro, and Lee]{lucas2026bluff}
+Jason Lucas, Matt Murtagh-White, Adaku Uchendu, Ali Al-Lawati, Michiharu
+  Yamashita, Dominik Macko, Ivan Srba, Robert Moro, and Dongwon Lee.
+\newblock {BLUFF}: Benchmarking the detection of false and synthetic content
+  across 58 low-resource languages, 2026.
+\newblock arXiv:2603.00634.
+
+\bibitem[Macko and Kop{\'a}l(2025)]{macko2025ceaid}
+Dominik Macko and Jakub Kop{\'a}l.
+\newblock {CEAID}: Benchmark of multilingual machine-generated text detection
+  methods for central {European} languages, 2025.
+\newblock arXiv:2509.26051.
+
+\bibitem[Macko et~al.(2023)Macko, Moro, Uchendu, Lucas, Yamashita, Pikuliak,
+  Srba, Le, Lee, {\v{S}}imko, and Bielikov{\'a}]{macko2023multitude}
+Dominik Macko, Robert Moro, Adaku Uchendu, Jason~Samuel Lucas, Michiharu
+  Yamashita, Mat{\'u}{\v{s}} Pikuliak, Ivan Srba, Thai Le, Dongwon Lee, Jakub
+  {\v{S}}imko, and M{\'a}ria Bielikov{\'a}.
+\newblock {MULTITuDE}: Large-scale multilingual machine-generated text
+  detection benchmark.
+\newblock In \emph{Proceedings of the 2023 Conference on Empirical Methods in
+  Natural Language Processing}. Association for Computational Linguistics,
+  2023.
+
+\bibitem[Macko et~al.(2024)Macko, Kop{\'a}l, Moro, and
+  Srba]{macko2024multisocial}
+Dominik Macko, Jakub Kop{\'a}l, Robert Moro, and Ivan Srba.
+\newblock {MultiSocial}: Multilingual benchmark of machine-generated text
+  detection of social-media texts, 2024.
+\newblock arXiv:2406.12549.
+
+\bibitem[Ozaman(2026)]{ozaman2026ainakk}
+Mansur Ozaman.
+\newblock Unchecked or falsely accused? {E}valuating {AI}-generated text
+  detectors on {Kazakh}, 2026.
+\newblock arXiv:2610.15870.
+
+\bibitem[Penedo et~al.(2024)Penedo, Kydl{\'i}{\v{c}}ek, Ben~Allal, Lozhkov,
+  Mitchell, Raffel, Von~Werra, and Wolf]{penedo2024fineweb}
+Guilherme Penedo, Hynek Kydl{\'i}{\v{c}}ek, Loubna Ben~Allal, Anton Lozhkov,
+  Margaret Mitchell, Colin Raffel, Leandro Von~Werra, and Thomas Wolf.
+\newblock The {FineWeb} datasets: Decanting the web for the finest text data at
+  scale.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~37, 2024.
+
+\bibitem[Penedo et~al.(2025)Penedo, Kydl{\'i}{\v{c}}ek, Sabol{\v{c}}ec,
+  Messmer, Foroutan, Kargaran, Raffel, Jaggi, Von~Werra, and
+  Wolf]{penedo2025fineweb2}
+Guilherme Penedo, Hynek Kydl{\'i}{\v{c}}ek, Vinko Sabol{\v{c}}ec, Bettina
+  Messmer, Negar Foroutan, Amir~Hossein Kargaran, Colin Raffel, Martin Jaggi,
+  Leandro Von~Werra, and Thomas Wolf.
+\newblock {FineWeb2}: One pipeline to scale them all: Adapting pre-training
+  data processing to every language, 2025.
+\newblock arXiv:2506.20920.
+
+\bibitem[Petrov et~al.(2023)Petrov, La~Malfa, Torr, and
+  Bibi]{petrov2023language}
+Aleksandar Petrov, Emanuele La~Malfa, Philip H.~S. Torr, and Adel Bibi.
+\newblock Language model tokenizers introduce unfairness between languages.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~36, 2023.
+
+\bibitem[Roark et~al.(2020)Roark, Wolf-Sonkin, Kirov, Mielke, Johny,
+  Demirsahin, and Hall]{roark2020dakshina}
+Brian Roark, Lawrence Wolf-Sonkin, Christo Kirov, Sabrina~J. Mielke, Cibu
+  Johny, Isin Demirsahin, and Keith Hall.
+\newblock Processing {South} {Asian} languages written in the {Latin} script:
+  the {Dakshina} dataset.
+\newblock In \emph{Proceedings of the Twelfth Language Resources and Evaluation
+  Conference}, page 2413\symbol{45}2423. European Language Resources
+  Association, 2020.
+\newblock URL \url{https://aclanthology.org/2020.lrec-1.294/}.
+
+\bibitem[Saha et~al.(2026)Saha, Juneja, Chaudhuri, Sajeevan, Shah, and
+  Pruthi]{saha2026policies}
+Rounak Saha, Gurusha Juneja, Dayita Chaudhuri, Naveeja Sajeevan, Nihar~B. Shah,
+  and Danish Pruthi.
+\newblock Policies permitting {LLM} use for polishing peer reviews are
+  currently not enforceable, 2026.
+\newblock arXiv:2603.20450.
+
+\bibitem[{Sapling Intelligence}(2026)]{sapling2026docs}
+{Sapling Intelligence}.
+\newblock Sapling {AI} detector {API} documentation ({ml20261222} and
+  {20261210} language routing).
+\newblock \url{https://sapling.ai/docs/api/detector/}, 2026.
+\newblock Accessed 29 December 2026.
+
+\bibitem[Schuirmann(1987)]{schuirmann1987comparison}
+Donald~J. Schuirmann.
+\newblock A comparison of the two one-sided tests procedure and the power
+  approach for assessing the equivalence of average bioavailability.
+\newblock \emph{Journal of Pharmacokinetics and Biopharmaceutics}, 15\penalty0
+  (6):\penalty0 657\symbol{45}680, 1987.
+
+\bibitem[Thai et~al.(2026)Thai, Emi, Masrour, and Iyyer]{thai2025editlens}
+Katherine Thai, Bradley Emi, Elyas Masrour, and Mohit Iyyer.
+\newblock {EditLens}: Quantifying the extent of {AI} editing in text.
+\newblock In \emph{International Conference on Learning Representations}, 2026.
+
+\bibitem[Tolstykh et~al.(2024)Tolstykh, Tsybina, Yakubson, Gordeev, Dokholyan,
+  and Kuprashevich]{tolstykh2024gigacheck}
+Irina Tolstykh, Aleksandra Tsybina, Sergey Yakubson, Aleksandr Gordeev,
+  Vladimir Dokholyan, and Maksim Kuprashevich.
+\newblock {GigaCheck}: Detecting {LLM}-generated content via object-centric
+  span localization, 2024.
+\newblock arXiv:2410.23728.
+
+\bibitem[Tolstykh et~al.(2025)Tolstykh, Tsybina, Yakubson, and
+  Kuprashevich]{tolstykh2025llmtrace}
+Irina Tolstykh, Aleksandra Tsybina, Sergey Yakubson, and Maksim Kuprashevich.
+\newblock {LLMTrace}: A corpus for classification and fine-grained localization
+  of {AI}-written text, 2025.
+\newblock arXiv:2509.21269.
+
+\bibitem[{Turnitin}(2026)]{turnitin2026faq}
+{Turnitin}.
+\newblock Turnitin's {AI} writing detection capabilities {FAQ}s.
+\newblock
+  \url{https://guides.turnitin.com/hc/en-us/articles/28477544839821-Turnitin-s-AI-writing-detection-capabilities-FAQs},
+  2026.
+\newblock Accessed 12 December 2026.
+
+\bibitem[Wang et~al.(2024)Wang, Mansurov, Ivanov, Su, Shelmanov, Tsvigun,
+  Afzal, Mahmoud, Puccetti, Arnold, Aji, Habash, Gurevych, and
+  Nakov]{wang2024m4gtbench}
+Yuxia Wang, Jonibek Mansurov, Petar Ivanov, Jinyan Su, Artem Shelmanov, Akim
+  Tsvigun, Osama~Mohammed Afzal, Tarek Mahmoud, Giovanni Puccetti, Thomas
+  Arnold, Alham~Fikri Aji, Nizar Habash, Iryna Gurevych, and Preslav Nakov.
+\newblock {M4GT-Bench}: Evaluation benchmark for black-box machine-generated
+  text detection.
+\newblock In \emph{Proceedings of the 62nd Annual Meeting of the Association
+  for Computational Linguistics (Volume 1: Long Papers)}. Association for
+  Computational Linguistics, 2024.
+
+\bibitem[Wu et~al.(2026)Wu, Liu, Zhu, Zhang, Wu, Shi, Du, Wang, Luo, Su, and
+  Wong]{wu2026detectrlx}
+Junchao Wu, Yefeng Liu, Chenyu Zhu, Hao Zhang, Zeyu Wu, Tianqi Shi, Yichao Du,
+  Longyue Wang, Weihua Luo, Jinsong Su, and Derek~F. Wong.
+\newblock {DetectRL-X}: Towards reliable multilingual and real-world
+  {LLM}-generated text detection, 2026.
+\newblock arXiv:2605.15518.
+
+\bibitem[Xue et~al.(2021)Xue, Constant, Roberts, Kale, Al-Rfou, Siddhant,
+  Barua, and Raffel]{xue2021mt5}
+Linting Xue, Noah Constant, Adam Roberts, Mihir Kale, Rami Al-Rfou, Aditya
+  Siddhant, Aditya Barua, and Colin Raffel.
+\newblock {mT5}: A massively multilingual pre-trained text-to-text transformer.
+\newblock In \emph{Proceedings of the 2021 Conference of the North American
+  Chapter of the Association for Computational Linguistics: Human Language
+  Technologies}. Association for Computational Linguistics, 2021.
+
+\end{thebibliography}

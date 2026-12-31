@@ -1,0 +1,23 @@
+{
+  "sources": [
+    {
+      "usage": "toplevel",
+      "filename": "main.tex"
+    },
+    {
+      "usage": "include",
+      "filename": "main.bbl"
+    },
+    {
+      "usage": "include",
+      "filename": "references.bib"
+    },
+    {
+      "usage": "include",
+      "filename": "neurips_2026.sty"
+    }
+  ],
+  "process": {
+    "compiler": "pdflatex"
+  }
+}

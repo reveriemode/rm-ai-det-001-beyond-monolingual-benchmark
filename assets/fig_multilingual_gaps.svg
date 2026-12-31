@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 440" width="1120" height="440" role="img" aria-label="RM-AI-DET-001 splice recovery and binary strict-AI miss rates">
+<defs><style>
+  .bg { fill: #FAF8F5; }
+  .panel-title { font: 600 15px 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif; fill: #1C1113; }
+  .panel-sub { font: 400 12px 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif; fill: #56464A; }
+  .axis-lbl { font: 500 11px 'IBM Plex Mono', monospace; fill: #56464A; }
+  .tick-lbl { font: 400 11px 'IBM Plex Mono', monospace; fill: #6B585C; }
+  .cat-main { font: 600 12px 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif; fill: #1C1113; }
+  .cat-sub { font: 400 10.5px 'IBM Plex Mono', monospace; fill: #6B585C; }
+  .val-pg { font: 600 11px 'IBM Plex Mono', monospace; fill: #6E1423; }
+  .val-pg-in { font: 600 9.5px 'IBM Plex Mono', monospace; fill: #FAF8F5; }
+  .val-sp { font: 500 11px 'IBM Plex Mono', monospace; fill: #56464A; }
+  .legend-txt { font: 500 11.5px 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif; fill: #1C1113; }
+  .note-txt { font: 500 10.5px 'IBM Plex Mono', monospace; fill: #6E1423; }
+  .foot-lbl { font: 500 10px 'IBM Plex Mono', monospace; fill: #56464A; }
+</style></defs>
+<rect class="bg" x="0" y="0" width="1120" height="440" rx="6"/>
+<line x1="560" y1="24" x2="560" y2="416" stroke="#E3D9D4" stroke-width="1"/>
+<text class="panel-title" x="28" y="38">(a) Paired 30% AI Splice Recovery (n = 490)</text>
+<text class="panel-sub" x="28" y="57">Mean reported AI share on identical pre-2022 non-English parent hosts</text>
+<rect x="28" y="69" width="12" height="10" rx="1.5" fill="#6E1423"/>
+<text class="legend-txt" x="46" y="78">Pangram 4.2</text>
+<rect x="148" y="69" width="12" height="10" rx="1.5" fill="#9A8589"/>
+<text class="legend-txt" x="166" y="78">Sapling (auto-routed)</text>
+<circle cx="328" cy="74" r="4.5" fill="#FAF8F5" stroke="#6E1423" stroke-width="2"/>
+<text class="legend-txt" x="340" y="78">Hindi ASCII-period hosts</text>
+<line x1="68" y1="354.0" x2="530" y2="354.0" stroke="#E6DDD8" stroke-width="1"/>
+<text class="tick-lbl" x="60" y="358.0" text-anchor="end">0%</text>
+<line x1="68" y1="280.3" x2="530" y2="280.3" stroke="#E6DDD8" stroke-width="1"/>
+<text class="tick-lbl" x="60" y="284.3" text-anchor="end">10%</text>
+<line x1="68" y1="206.6" x2="530" y2="206.6" stroke="#E6DDD8" stroke-width="1"/>
+<text class="tick-lbl" x="60" y="210.6" text-anchor="end">20%</text>
+<line x1="68" y1="132.9" x2="530" y2="132.9" stroke="#E6DDD8" stroke-width="1"/>
+<text class="tick-lbl" x="60" y="136.9" text-anchor="end">30%</text>
+<line x1="68" y1="132.9" x2="530" y2="132.9" stroke="#2B6B46" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text class="tick-lbl" x="530" y="126.9" text-anchor="end" style="fill:#2B6B46;">True AI share (~30%)</text>
+<line x1="68" y1="206.6" x2="530" y2="206.6" stroke="#8A767A" stroke-width="1.1" stroke-dasharray="2 4"/>
+<text class="tick-lbl" x="530" y="201.6" text-anchor="end">20% cutoff</text>
+<line x1="68" y1="354" x2="530" y2="354" stroke="#1C1113" stroke-width="1.3"/>
+<line x1="68" y1="96" x2="68" y2="354" stroke="#1C1113" stroke-width="1.3"/>
+<rect x="82.7" y="140.9" width="28" height="213.1" rx="2" fill="#6E1423"/>
+<rect x="117.7" y="182.0" width="28" height="172.0" rx="2" fill="#9A8589"/>
+<text class="val-pg-in" x="96.7" y="155.9" text-anchor="middle">28.9</text>
+<text class="val-sp" x="131.7" y="176.0" text-anchor="middle">23.3%</text>
+<text class="cat-main" x="114.2" y="374" text-anchor="middle">Spanish</text>
+<text class="cat-sub" x="114.2" y="390" text-anchor="middle">ASCII '.'</text>
+<rect x="175.1" y="140.3" width="28" height="213.7" rx="2" fill="#6E1423"/>
+<rect x="210.1" y="159.5" width="28" height="194.5" rx="2" fill="#9A8589"/>
+<text class="val-pg-in" x="189.1" y="155.3" text-anchor="middle">29.0</text>
+<text class="val-sp" x="224.1" y="153.5" text-anchor="middle">26.4%</text>
+<text class="cat-main" x="206.6" y="374" text-anchor="middle">Arabic</text>
+<text class="cat-sub" x="206.6" y="390" text-anchor="middle">ASCII '.'</text>
+<rect x="267.5" y="281.2" width="28" height="72.8" rx="2" fill="#6E1423"/>
+<rect x="302.5" y="234.5" width="28" height="119.5" rx="2" fill="#9A8589"/>
+<text class="val-pg" x="281.5" y="275.2" text-anchor="middle">9.9%</text>
+<text class="val-sp" x="316.5" y="228.5" text-anchor="middle">16.2%</text>
+<circle cx="281.5" cy="232.8" r="4.5" fill="#FAF8F5" stroke="#6E1423" stroke-width="2"/>
+<text class="note-txt" x="277.5" y="223.8" text-anchor="middle">16.4%</text>
+<text class="cat-main" x="299.0" y="374" text-anchor="middle">Hindi</text>
+<text class="cat-sub" x="299.0" y="390" text-anchor="middle">'.' / U+0964</text>
+<rect x="359.9" y="351.5" width="28" height="2.5" rx="2" fill="#6E1423"/>
+<rect x="394.9" y="244.8" width="28" height="109.2" rx="2" fill="#9A8589"/>
+<text class="val-pg" x="373.9" y="345.5" text-anchor="middle">0.0%</text>
+<text class="val-sp" x="408.9" y="238.8" text-anchor="middle">14.8%</text>
+<text class="cat-main" x="391.4" y="374" text-anchor="middle">Bengali</text>
+<text class="cat-sub" x="391.4" y="390" text-anchor="middle">U+0964</text>
+<rect x="452.3" y="351.5" width="28" height="2.5" rx="2" fill="#6E1423"/>
+<rect x="487.3" y="242.3" width="28" height="111.7" rx="2" fill="#9A8589"/>
+<text class="val-pg" x="466.3" y="345.5" text-anchor="middle">0.0%</text>
+<text class="val-sp" x="501.3" y="236.3" text-anchor="middle">15.2%</text>
+<text class="cat-main" x="483.8" y="374" text-anchor="middle">Urdu</text>
+<text class="cat-sub" x="483.8" y="390" text-anchor="middle">U+06D4</text>
+<text class="foot-lbl" x="28" y="420">100% (1,451/1,451) of Pangram splits land on ASCII '.', '?', or '!'</text>
+<text class="panel-title" x="588" y="38">(b) Binary Strict-AI Miss Rates (FNR %)</text>
+<text class="panel-sub" x="588" y="57">Pure native 2026 machine passages across unsupported scripts and mixing</text>
+<rect x="588" y="69" width="12" height="10" rx="1.5" fill="#6E1423"/>
+<text class="legend-txt" x="606" y="78">Pangram 4.2</text>
+<rect x="708" y="69" width="12" height="10" rx="1.5" fill="#9A8589"/>
+<text class="legend-txt" x="726" y="78">Sapling (default cutoff)</text>
+<line x1="626" y1="354.0" x2="1092" y2="354.0" stroke="#E6DDD8" stroke-width="1"/>
+<text class="tick-lbl" x="618" y="358.0" text-anchor="end">0%</text>
+<line x1="626" y1="296.4" x2="1092" y2="296.4" stroke="#E6DDD8" stroke-width="1"/>
+<text class="tick-lbl" x="618" y="300.4" text-anchor="end">25%</text>
+<line x1="626" y1="238.8" x2="1092" y2="238.8" stroke="#E6DDD8" stroke-width="1"/>
+<text class="tick-lbl" x="618" y="242.8" text-anchor="end">50%</text>
+<line x1="626" y1="181.2" x2="1092" y2="181.2" stroke="#E6DDD8" stroke-width="1"/>
+<text class="tick-lbl" x="618" y="185.2" text-anchor="end">75%</text>
+<line x1="626" y1="123.6" x2="1092" y2="123.6" stroke="#E6DDD8" stroke-width="1"/>
+<text class="tick-lbl" x="618" y="127.6" text-anchor="end">100%</text>
+<line x1="626" y1="354" x2="1092" y2="354" stroke="#1C1113" stroke-width="1.3"/>
+<line x1="626" y1="96" x2="626" y2="354" stroke="#1C1113" stroke-width="1.3"/>
+<rect x="642.3" y="351.5" width="20" height="2.5" rx="2" fill="#6E1423"/>
+<rect x="667.3" y="351.5" width="20" height="2.5" rx="2" fill="#9A8589"/>
+<text class="val-pg" x="652.3" y="345.5" text-anchor="middle">0.0</text>
+<text class="val-sp" x="677.3" y="345.5" text-anchor="middle">0.0</text>
+<text class="cat-main" x="664.8" y="374" text-anchor="middle">C1 Latin</text>
+<text class="cat-sub" x="664.8" y="390" text-anchor="middle">en, es, fr</text>
+<rect x="720.0" y="351.5" width="20" height="2.5" rx="2" fill="#6E1423"/>
+<rect x="745.0" y="269.5" width="20" height="84.5" rx="2" fill="#9A8589"/>
+<text class="val-pg" x="730.0" y="345.5" text-anchor="middle">0.0</text>
+<text class="val-sp" x="755.0" y="263.5" text-anchor="middle">36.7</text>
+<text class="cat-main" x="742.5" y="374" text-anchor="middle">C3 Unsup.</text>
+<text class="cat-sub" x="742.5" y="390" text-anchor="middle">id, sw, fil</text>
+<rect x="797.7" y="307.9" width="20" height="46.1" rx="2" fill="#6E1423"/>
+<rect x="822.7" y="123.6" width="20" height="230.4" rx="2" fill="#9A8589"/>
+<text class="val-pg" x="807.7" y="301.9" text-anchor="middle">20.0</text>
+<text class="val-sp" x="832.7" y="117.6" text-anchor="middle">100</text>
+<text class="cat-main" x="820.2" y="374" text-anchor="middle">C4 Tamil</text>
+<text class="cat-sub" x="820.2" y="390" text-anchor="middle">3.61 tok/w</text>
+<rect x="875.3" y="246.5" width="20" height="107.5" rx="2" fill="#6E1423"/>
+<rect x="900.3" y="123.6" width="20" height="230.4" rx="2" fill="#9A8589"/>
+<text class="val-pg" x="885.3" y="240.5" text-anchor="middle">46.7</text>
+<text class="val-sp" x="910.3" y="117.6" text-anchor="middle">100</text>
+<text class="cat-main" x="897.8" y="374" text-anchor="middle">C4 Telugu</text>
+<text class="cat-sub" x="897.8" y="390" text-anchor="middle">3.74 tok/w</text>
+<rect x="953.0" y="351.5" width="20" height="2.5" rx="2" fill="#6E1423"/>
+<rect x="978.0" y="348.8" width="20" height="5.2" rx="2" fill="#9A8589"/>
+<text class="val-pg" x="963.0" y="345.5" text-anchor="middle">0.0</text>
+<text class="val-sp" x="988.0" y="342.8" text-anchor="middle">2.3</text>
+<text class="cat-main" x="975.5" y="374" text-anchor="middle">M2 Switch</text>
+<text class="cat-sub" x="975.5" y="390" text-anchor="middle">4 pairs</text>
+<rect x="1030.7" y="342.5" width="20" height="11.5" rx="2" fill="#6E1423"/>
+<rect x="1055.7" y="129.8" width="20" height="224.2" rx="2" fill="#9A8589"/>
+<text class="val-pg" x="1040.7" y="336.5" text-anchor="middle">5.0</text>
+<text class="val-sp" x="1065.7" y="123.8" text-anchor="middle">97.3</text>
+<text class="cat-main" x="1053.2" y="374" text-anchor="middle">M3 Roman.</text>
+<text class="cat-sub" x="1053.2" y="390" text-anchor="middle">hi, ur, bn</text>
+<text class="foot-lbl" x="588" y="420">M3 Romanized: Sapling misses 97.3% at default cutoff (0.9645 AUROC)</text>
+</svg>

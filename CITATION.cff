@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this code or technical report in your research, please cite it using the metadata below."
+title: "Beyond the Monolingual Benchmark: Punctuation Blind Spots, Silent Router Fallbacks, and Script Gaps in Multilingual AI Text Detection"
+type: software
+authors:
+  - family-names: "Khan"
+    given-names: "Mohammed Sameer"
+    affiliation: "Reverie Mode"
+    email: "sameer@reveriemode.org"
+license: "MIT"
+url: "https://reveriemode.org/research/ai-detection/001-beyond-monolingual-benchmark"
+repository-code: "https://github.com/reveriemode/rm-ai-det-001-beyond-monolingual-benchmark"
+preferred-citation:
+  type: report
+  authors:
+    - family-names: "Khan"
+      given-names: "Mohammed Sameer"
+      affiliation: "Reverie Mode"
+  title: "Beyond the Monolingual Benchmark: Punctuation Blind Spots, Silent Router Fallbacks, and Script Gaps in Multilingual AI Text Detection"
+  year: 2026
+  institution:
+    name: "Reverie Mode"
+  notes: "Reverie Mode Technical Report RM-AI-DET-001"

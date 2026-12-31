@@ -1,0 +1,43 @@
+{
+  "study_id": "RM-AI-DET-001",
+  "stage": "feasibility_pre_study",
+  "title": "Beyond the Monolingual Benchmark: Punctuation Blind Spots, Silent Router Fallbacks, and Script Gaps in Multilingual AI Text Detection",
+  "corpus_lock": {
+    "filename": "kill_test_240.jsonl",
+    "sha256": "da0f301e76240fc80136f162dbeeaa07373bba9d9e6138eae511b141c2b4b9e6",
+    "documents_total": 240,
+    "ai_documents": 190,
+    "human_documents": 50,
+    "offline_spanish_sanity_controls": 15,
+    "word_band": [240, 285],
+    "pangram_credits_per_doc": 3
+  },
+  "slices_ai": {
+    "spa_Latn": 30,
+    "ind_Latn": 30,
+    "swh_Latn": 30,
+    "ben_Beng": 30,
+    "tam_Taml": 30,
+    "Hinglish": 20,
+    "urd_Latn": 20
+  },
+  "slices_human_pre2022": {
+    "Hinglish": 15,
+    "Spanglish": 10,
+    "urd_Latn": 15,
+    "hin_Latn": 10
+  },
+  "detectors": [
+    "pangram_4.2",
+    "sapling_unpinned",
+    "aiornot_free_tier",
+    "WUJUNCHAO/DetectRL-X-XLM-RoBERTa-Detector-All",
+    "Qwen/Qwen3-4B-Instruct-2507",
+    "ml-resources/editlens_roberta-large"
+  ],
+  "decision_thresholds": {
+    "valid_control_spanish_max_misses": 2,
+    "g1_non_spanish_fnr_min_pct": 15.0,
+    "g2_human_false_alarm_min_count": 3
+  }
+}

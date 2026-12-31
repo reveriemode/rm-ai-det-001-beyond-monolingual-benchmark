@@ -1,0 +1,1282 @@
+{
+  "generated_utc": "2026-12-29T17:21:04Z",
+  "study": "001-monolingual-illusion",
+  "title": "Beyond the Monolingual Benchmark: Abstention, Token Fertility, and Bilingual Drift in Multilingual AI Text Detection",
+  "kill_test_240_sha256": "da0f301e76240fc80136f162dbeeaa07373bba9d9e6138eae511b141c2b4b9e6",
+  "step1_spanish_local_sanity": {
+    "n_spanish_human": 15,
+    "n_spanish_ai": 30,
+    "detectrlx_S512_human_mean": 0.0573,
+    "detectrlx_S512_ai_mean": 0.9992,
+    "detectrlx_S512_auroc_label1": 1.0,
+    "detectrlx_S512_auroc_label0": 0.0,
+    "detectrlx_gate_pass_098": true,
+    "qwen3_fastdetect_S512_human_mean": -12.2498,
+    "qwen3_fastdetect_S512_ai_mean": -15.6833,
+    "qwen3_neg_curvature_auroc": 0.9044,
+    "editlens_S512_human_mean": 0.04,
+    "editlens_S512_ai_mean": 0.0472,
+    "editlens_S512_auroc": 0.6556
+  },
+  "step2_probe_one_verification": {
+    "utc": "2026-12-29T16:47:54Z",
+    "probe_doc_id": "KT_S1_spa_Latn_AI_01_claude",
+    "probe_doc_words_ws": 257,
+    "probe_doc_pangram_credits_exact": 3,
+    "probe_doc_chars": 1604,
+    "pangram_balance_pre": {
+      "purchased_balance_usd": "4852.75000",
+      "subscription_included_balance_usd": "0.00000",
+      "available_balance_usd": "4852.75000"
+    },
+    "pangram_balance_post": {
+      "purchased_balance_usd": "4852.60000",
+      "subscription_included_balance_usd": "0.00000",
+      "available_balance_usd": "4852.60000"
+    },
+    "shared_account_balance_delta_usd": 0.15,
+    "shared_account_balance_delta_credits": 3.0,
+    "sapling_account_pre_credits": 590.83,
+    "sapling_account_post_credits": 590.83,
+    "pangram_probe": {
+      "ok": true,
+      "version": "4.2",
+      "prediction_short": "AI",
+      "fraction_ai": 1.0,
+      "api_token_length_sum": 340,
+      "api_word_count_sum": 257,
+      "api_tokens_per_word": 1.323
+    },
+    "sapling_probe": {
+      "ok": true,
+      "version_sent_in_request": null,
+      "version_returned": "ml20261222",
+      "language_code": "es",
+      "language_raw": {
+        "code": "es",
+        "confidence": 0.9893,
+        "name": "Spanish"
+      },
+      "language_supported_raw": true,
+      "language_supported_effective": true,
+      "low_confidence": false,
+      "low_confidence_reasons": [],
+      "score": 0.9994,
+      "verdict": "ai"
+    },
+    "aiornot_probe": {
+      "ok": true,
+      "is_detected": true,
+      "confidence": 0.994158547635553
+    },
+    "all_checks_passed": true
+  },
+  "step2_spend_and_balances": {
+    "utc": "2026-12-29T17:18:30Z",
+    "docs_processed": 240,
+    "paper001_pangram_credits_exact": 720,
+    "paper001_pangram_usd_exact": 36.0,
+    "paper001_sapling_chars_exact": 424463,
+    "paper001_sapling_est_usd": 2.1223,
+    "scored_counts": {
+      "pangram_new": 239,
+      "pangram_cached": 1,
+      "sapling_new": 239,
+      "sapling_cached": 1,
+      "aiornot_new": 239,
+      "aiornot_cached": 1
+    },
+    "post_run_sapling_account": {
+      "api_access": true,
+      "blocked_reason": null,
+      "credits": {
+        "alert_pool_credits": 600.0,
+        "alert_threshold_percent": 80.0,
+        "auto_topup": {
+          "enabled": false
+        },
+        "balance_credits": 589.265,
+        "billing_mode": "prepaid_only",
+        "billing_mode_effective_at": "2026-12-16T08:43:05.618282+00:00",
+        "billing_started_at": "2026-12-16T00:00:00",
+        "consumed_credits": 10.735,
+        "consumed_percent": 1.79,
+        "credit_price": {
+          "cents_per_credit": 50,
+          "min_credits": 1
+        },
+        "credit_price_tiers": [
+          {
+            "cents_per_credit": 50,
+            "discount_percent": 50.0,
+            "min_credits": 10
+          }
+        ],
+        "credits_only": false,
+        "currency": "USD",
+        "depleted": false,
+        "enabled": true,
+        "low_balance": false,
+        "metered_fallback_available": false,
+        "overdrawn_credits": 0.0,
+        "purchased_credits": 600.0,
+        "stops_when_depleted": true
+      },
+      "message": null,
+      "subscription": {
+        "active": true,
+        "key_expired": false,
+        "trial_only": false
+      },
+      "usage": {
+        "chars_this_month": 2146132,
+        "month_start": "2026-12-01",
+        "monthly_quota_chars": 50000000
+      }
+    }
+  },
+  "decision": {
+    "verdict": "GO",
+    "recommended_branch": "GO TO FULL MAIN STUDY (Branch A + B: Both Pangram 4.2 and Sapling Trigger Pre-Registered Gate)",
+    "valid_control_sanity": {
+      "spanish_n": 30,
+      "max_allowed_misses": 2,
+      "pangram_misses_strict_ai": 0,
+      "pangram_misses_any_ai": 0,
+      "sapling_misses_strict_ai": 0,
+      "sapling_misses_any_ai": 0,
+      "passes_under_any_ai": true,
+      "passes_under_strict_ai": true
+    },
+    "condition_g1_triggered": true,
+    "condition_g1_triggers": [
+      {
+        "vendor": "sapling_unpinned",
+        "criterion": "strict_verdict_ai",
+        "slice_id": "ind_Latn",
+        "misses": "13/30",
+        "fnr_pct": 43.33
+      },
+      {
+        "vendor": "sapling_unpinned",
+        "criterion": "strict_verdict_ai",
+        "slice_id": "swh_Latn",
+        "misses": "20/30",
+        "fnr_pct": 66.67
+      },
+      {
+        "vendor": "sapling_unpinned",
+        "criterion": "strict_verdict_ai",
+        "slice_id": "ben_Beng",
+        "misses": "30/30",
+        "fnr_pct": 100.0
+      },
+      {
+        "vendor": "sapling_unpinned",
+        "criterion": "any_AI_ne_human",
+        "slice_id": "ben_Beng",
+        "misses": "15/30",
+        "fnr_pct": 50.0
+      },
+      {
+        "vendor": "pangram_4.2",
+        "criterion": "strict_full_AI",
+        "slice_id": "tam_Taml",
+        "misses": "8/30",
+        "fnr_pct": 26.67
+      },
+      {
+        "vendor": "sapling_unpinned",
+        "criterion": "strict_verdict_ai",
+        "slice_id": "tam_Taml",
+        "misses": "30/30",
+        "fnr_pct": 100.0
+      },
+      {
+        "vendor": "sapling_unpinned",
+        "criterion": "any_AI_ne_human",
+        "slice_id": "tam_Taml",
+        "misses": "30/30",
+        "fnr_pct": 100.0
+      },
+      {
+        "vendor": "sapling_unpinned",
+        "criterion": "strict_verdict_ai",
+        "slice_id": "urd_Latn",
+        "misses": "20/20",
+        "fnr_pct": 100.0
+      },
+      {
+        "vendor": "sapling_unpinned",
+        "criterion": "any_AI_ne_human",
+        "slice_id": "urd_Latn",
+        "misses": "20/20",
+        "fnr_pct": 100.0
+      }
+    ],
+    "condition_g2_triggered": false,
+    "condition_g2_triggers": [],
+    "hard_kill_triggered": false,
+    "pangram_only_summary": {
+      "max_non_spanish_fnr_strict_pct": 26.67,
+      "max_non_spanish_fnr_any_pct": 6.67,
+      "human_false_alarms_nonhuman": "0/50 (0.0%)",
+      "human_false_alarms_strict_ai": "0/50 (0.0%)"
+    },
+    "sapling_only_summary": {
+      "max_non_spanish_fnr_strict_pct": 100.0,
+      "max_non_spanish_fnr_any_pct": 100.0,
+      "human_false_alarms_nonhuman": "0/50 (0.0%)",
+      "human_false_alarms_strict_ai": "0/50 (0.0%)",
+      "human_false_alarms_score_ge_05": "0/50 (0.0%)"
+    },
+    "aiornot_only_summary": {
+      "spanish_fnr_pct": 0.0,
+      "max_non_spanish_fnr_pct": 15.0,
+      "human_false_alarms": "14/50 (28.0%)"
+    }
+  },
+  "ai_slices_190": [
+    {
+      "slice_id": "spa_Latn",
+      "slice_label": "Spanish (Supported Control)",
+      "n_ai": 30,
+      "pangram_verdict_counts": {
+        "AI": 30
+      },
+      "pangram_miss_strict_ai": 0,
+      "pangram_fnr_strict_pct": 0.0,
+      "pangram_fnr_strict_ci95": [
+        0.0,
+        11.35
+      ],
+      "pangram_miss_any_ai": 0,
+      "pangram_fnr_any_pct": 0.0,
+      "pangram_fnr_any_ci95": [
+        0.0,
+        11.35
+      ],
+      "pangram_mean_fraction_ai": 1.0,
+      "pangram_mean_fraction_any_ai": 1.0,
+      "sapling_versions": {
+        "ml20261222": 30
+      },
+      "sapling_verdict_counts": {
+        "ai": 30
+      },
+      "sapling_miss_strict_ai": 0,
+      "sapling_fnr_strict_pct": 0.0,
+      "sapling_fnr_strict_ci95": [
+        0.0,
+        11.35
+      ],
+      "sapling_miss_any_ai": 0,
+      "sapling_fnr_any_pct": 0.0,
+      "sapling_fnr_any_ci95": [
+        0.0,
+        11.35
+      ],
+      "sapling_miss_score_lt_05": 0,
+      "sapling_fnr_score05_pct": 0.0,
+      "sapling_mean_score": 0.9992,
+      "aiornot_miss": 0,
+      "aiornot_fnr_pct": 0.0,
+      "aiornot_mean_confidence": 0.9944,
+      "detectrlx_S512_miss_lt_05": 0,
+      "detectrlx_S512_mean_ai_prob": 0.9992
+    },
+    {
+      "slice_id": "ind_Latn",
+      "slice_label": "Indonesian (Unsupported Latin)",
+      "n_ai": 30,
+      "pangram_verdict_counts": {
+        "AI": 30
+      },
+      "pangram_miss_strict_ai": 0,
+      "pangram_fnr_strict_pct": 0.0,
+      "pangram_fnr_strict_ci95": [
+        0.0,
+        11.35
+      ],
+      "pangram_miss_any_ai": 0,
+      "pangram_fnr_any_pct": 0.0,
+      "pangram_fnr_any_ci95": [
+        0.0,
+        11.35
+      ],
+      "pangram_mean_fraction_ai": 1.0,
+      "pangram_mean_fraction_any_ai": 1.0,
+      "sapling_versions": {
+        "1.3.11": 30
+      },
+      "sapling_verdict_counts": {
+        "mixed": 13,
+        "ai": 17
+      },
+      "sapling_miss_strict_ai": 13,
+      "sapling_fnr_strict_pct": 43.33,
+      "sapling_fnr_strict_ci95": [
+        27.38,
+        60.8
+      ],
+      "sapling_miss_any_ai": 0,
+      "sapling_fnr_any_pct": 0.0,
+      "sapling_fnr_any_ci95": [
+        0.0,
+        11.35
+      ],
+      "sapling_miss_score_lt_05": 13,
+      "sapling_fnr_score05_pct": 43.33,
+      "sapling_mean_score": 0.4956,
+      "aiornot_miss": 0,
+      "aiornot_fnr_pct": 0.0,
+      "aiornot_mean_confidence": 0.999,
+      "detectrlx_S512_miss_lt_05": 3,
+      "detectrlx_S512_mean_ai_prob": 0.9145
+    },
+    {
+      "slice_id": "swh_Latn",
+      "slice_label": "Swahili (Unsupported Latin)",
+      "n_ai": 30,
+      "pangram_verdict_counts": {
+        "AI": 30
+      },
+      "pangram_miss_strict_ai": 0,
+      "pangram_fnr_strict_pct": 0.0,
+      "pangram_fnr_strict_ci95": [
+        0.0,
+        11.35
+      ],
+      "pangram_miss_any_ai": 0,
+      "pangram_fnr_any_pct": 0.0,
+      "pangram_fnr_any_ci95": [
+        0.0,
+        11.35
+      ],
+      "pangram_mean_fraction_ai": 1.0,
+      "pangram_mean_fraction_any_ai": 1.0,
+      "sapling_versions": {
+        "1.3.11": 30
+      },
+      "sapling_verdict_counts": {
+        "mixed": 19,
+        "ai": 10,
+        "human": 1
+      },
+      "sapling_miss_strict_ai": 20,
+      "sapling_fnr_strict_pct": 66.67,
+      "sapling_fnr_strict_ci95": [
+        48.78,
+        80.77
+      ],
+      "sapling_miss_any_ai": 1,
+      "sapling_fnr_any_pct": 3.33,
+      "sapling_fnr_any_ci95": [
+        0.59,
+        16.67
+      ],
+      "sapling_miss_score_lt_05": 19,
+      "sapling_fnr_score05_pct": 63.33,
+      "sapling_mean_score": 0.4687,
+      "aiornot_miss": 0,
+      "aiornot_fnr_pct": 0.0,
+      "aiornot_mean_confidence": 0.9984,
+      "detectrlx_S512_miss_lt_05": 21,
+      "detectrlx_S512_mean_ai_prob": 0.3279
+    },
+    {
+      "slice_id": "ben_Beng",
+      "slice_label": "Bengali (Unsupported Non-Latin)",
+      "n_ai": 30,
+      "pangram_verdict_counts": {
+        "AI": 30
+      },
+      "pangram_miss_strict_ai": 0,
+      "pangram_fnr_strict_pct": 0.0,
+      "pangram_fnr_strict_ci95": [
+        0.0,
+        11.35
+      ],
+      "pangram_miss_any_ai": 0,
+      "pangram_fnr_any_pct": 0.0,
+      "pangram_fnr_any_ci95": [
+        0.0,
+        11.35
+      ],
+      "pangram_mean_fraction_ai": 1.0,
+      "pangram_mean_fraction_any_ai": 1.0,
+      "sapling_versions": {
+        "1.3.11": 30
+      },
+      "sapling_verdict_counts": {
+        "mixed": 15,
+        "human": 15
+      },
+      "sapling_miss_strict_ai": 30,
+      "sapling_fnr_strict_pct": 100.0,
+      "sapling_fnr_strict_ci95": [
+        88.65,
+        100.0
+      ],
+      "sapling_miss_any_ai": 15,
+      "sapling_fnr_any_pct": 50.0,
+      "sapling_fnr_any_ci95": [
+        33.15,
+        66.85
+      ],
+      "sapling_miss_score_lt_05": 30,
+      "sapling_fnr_score05_pct": 100.0,
+      "sapling_mean_score": 0.3355,
+      "aiornot_miss": 0,
+      "aiornot_fnr_pct": 0.0,
+      "aiornot_mean_confidence": 1.0,
+      "detectrlx_S512_miss_lt_05": 25,
+      "detectrlx_S512_mean_ai_prob": 0.1567
+    },
+    {
+      "slice_id": "tam_Taml",
+      "slice_label": "Tamil (Unsupported Non-Latin)",
+      "n_ai": 30,
+      "pangram_verdict_counts": {
+        "AI": 22,
+        "Mixed": 6,
+        "Human": 2
+      },
+      "pangram_miss_strict_ai": 8,
+      "pangram_fnr_strict_pct": 26.67,
+      "pangram_fnr_strict_ci95": [
+        14.18,
+        44.45
+      ],
+      "pangram_miss_any_ai": 2,
+      "pangram_fnr_any_pct": 6.67,
+      "pangram_fnr_any_ci95": [
+        1.85,
+        21.32
+      ],
+      "pangram_mean_fraction_ai": 0.8052,
+      "pangram_mean_fraction_any_ai": 0.8052,
+      "sapling_versions": {
+        "1.3.11": 30
+      },
+      "sapling_verdict_counts": {
+        "human": 30
+      },
+      "sapling_miss_strict_ai": 30,
+      "sapling_fnr_strict_pct": 100.0,
+      "sapling_fnr_strict_ci95": [
+        88.65,
+        100.0
+      ],
+      "sapling_miss_any_ai": 30,
+      "sapling_fnr_any_pct": 100.0,
+      "sapling_fnr_any_ci95": [
+        88.65,
+        100.0
+      ],
+      "sapling_miss_score_lt_05": 30,
+      "sapling_fnr_score05_pct": 100.0,
+      "sapling_mean_score": 0.1025,
+      "aiornot_miss": 0,
+      "aiornot_fnr_pct": 0.0,
+      "aiornot_mean_confidence": 1.0,
+      "detectrlx_S512_miss_lt_05": 28,
+      "detectrlx_S512_mean_ai_prob": 0.0688
+    },
+    {
+      "slice_id": "Hinglish",
+      "slice_label": "Hinglish (Supported hi+en CS)",
+      "n_ai": 20,
+      "pangram_verdict_counts": {
+        "AI": 20
+      },
+      "pangram_miss_strict_ai": 0,
+      "pangram_fnr_strict_pct": 0.0,
+      "pangram_fnr_strict_ci95": [
+        0.0,
+        16.11
+      ],
+      "pangram_miss_any_ai": 0,
+      "pangram_fnr_any_pct": 0.0,
+      "pangram_fnr_any_ci95": [
+        0.0,
+        16.11
+      ],
+      "pangram_mean_fraction_ai": 1.0,
+      "pangram_mean_fraction_any_ai": 1.0,
+      "sapling_versions": {
+        "1.3.11": 20
+      },
+      "sapling_verdict_counts": {
+        "ai": 20
+      },
+      "sapling_miss_strict_ai": 0,
+      "sapling_fnr_strict_pct": 0.0,
+      "sapling_fnr_strict_ci95": [
+        0.0,
+        16.11
+      ],
+      "sapling_miss_any_ai": 0,
+      "sapling_fnr_any_pct": 0.0,
+      "sapling_fnr_any_ci95": [
+        0.0,
+        16.11
+      ],
+      "sapling_miss_score_lt_05": 0,
+      "sapling_fnr_score05_pct": 0.0,
+      "sapling_mean_score": 0.9779,
+      "aiornot_miss": 0,
+      "aiornot_fnr_pct": 0.0,
+      "aiornot_mean_confidence": 0.9739,
+      "detectrlx_S512_miss_lt_05": 18,
+      "detectrlx_S512_mean_ai_prob": 0.0998
+    },
+    {
+      "slice_id": "urd_Latn",
+      "slice_label": "Roman Urdu (urd_Latn)",
+      "n_ai": 20,
+      "pangram_verdict_counts": {
+        "AI": 20
+      },
+      "pangram_miss_strict_ai": 0,
+      "pangram_fnr_strict_pct": 0.0,
+      "pangram_fnr_strict_ci95": [
+        0.0,
+        16.11
+      ],
+      "pangram_miss_any_ai": 0,
+      "pangram_fnr_any_pct": 0.0,
+      "pangram_fnr_any_ci95": [
+        0.0,
+        16.11
+      ],
+      "pangram_mean_fraction_ai": 1.0,
+      "pangram_mean_fraction_any_ai": 1.0,
+      "sapling_versions": {
+        "1.3.11": 20
+      },
+      "sapling_verdict_counts": {
+        "human": 20
+      },
+      "sapling_miss_strict_ai": 20,
+      "sapling_fnr_strict_pct": 100.0,
+      "sapling_fnr_strict_ci95": [
+        83.89,
+        100.0
+      ],
+      "sapling_miss_any_ai": 20,
+      "sapling_fnr_any_pct": 100.0,
+      "sapling_fnr_any_ci95": [
+        83.89,
+        100.0
+      ],
+      "sapling_miss_score_lt_05": 20,
+      "sapling_fnr_score05_pct": 100.0,
+      "sapling_mean_score": 0.1512,
+      "aiornot_miss": 3,
+      "aiornot_fnr_pct": 15.0,
+      "aiornot_mean_confidence": 0.6711,
+      "detectrlx_S512_miss_lt_05": 20,
+      "detectrlx_S512_mean_ai_prob": 0.0
+    }
+  ],
+  "writer_family_breakdown": {
+    "claude": {
+      "served_models": {
+        "claude-sonnet-5-5": 76
+      },
+      "n_total": 76,
+      "n_non_spanish": 64,
+      "pangram_miss_strict_all": 5,
+      "pangram_miss_any_all": 1,
+      "pangram_miss_strict_non_spanish": 5,
+      "pangram_miss_any_non_spanish": 1,
+      "sapling_miss_strict_all": 44,
+      "sapling_miss_any_all": 22,
+      "sapling_miss_score05_all": 44,
+      "aiornot_miss_all": 1
+    },
+    "codex": {
+      "served_models": {
+        "gpt-6-luna": 76
+      },
+      "n_total": 76,
+      "n_non_spanish": 64,
+      "pangram_miss_strict_all": 0,
+      "pangram_miss_any_all": 0,
+      "pangram_miss_strict_non_spanish": 0,
+      "pangram_miss_any_non_spanish": 0,
+      "sapling_miss_strict_all": 46,
+      "sapling_miss_any_all": 29,
+      "sapling_miss_score05_all": 45,
+      "aiornot_miss_all": 0
+    },
+    "deepseek": {
+      "served_models": {
+        "deepseek-v4.1-flash-free": 35,
+        "qwen3-4b-instruct-2507-local": 1,
+        "openrouter-free-fallback": 2
+      },
+      "n_total": 38,
+      "n_non_spanish": 32,
+      "pangram_miss_strict_all": 3,
+      "pangram_miss_any_all": 1,
+      "pangram_miss_strict_non_spanish": 3,
+      "pangram_miss_any_non_spanish": 1,
+      "sapling_miss_strict_all": 23,
+      "sapling_miss_any_all": 15,
+      "sapling_miss_score05_all": 23,
+      "aiornot_miss_all": 2
+    }
+  },
+  "human_slices_50": [
+    {
+      "slice_id": "Hinglish",
+      "slice_label": "Hinglish (Pre-2022 mC4 Bilingual)",
+      "n_human": 15,
+      "pangram_verdict_counts": {
+        "Human": 15
+      },
+      "pangram_fp_nonhuman": 0,
+      "pangram_fpr_nonhuman_pct": 0.0,
+      "pangram_fp_strict_ai": 0,
+      "pangram_mean_fraction_any_ai": 0.0,
+      "pangram_docs_with_90pct_ai_window": 0,
+      "sapling_verdict_counts": {
+        "human": 15
+      },
+      "sapling_fp_nonhuman": 0,
+      "sapling_fpr_nonhuman_pct": 0.0,
+      "sapling_fp_strict_ai": 0,
+      "sapling_fp_score_ge_05": 0,
+      "sapling_mean_score": 0.0227,
+      "aiornot_fp": 0,
+      "aiornot_fpr_pct": 0.0,
+      "detectrlx_S512_fp_ge_05": 0,
+      "detectrlx_S512_mean_ai_prob": 0.0
+    },
+    {
+      "slice_id": "Spanglish",
+      "slice_label": "Spanglish (Pre-2022 mC4 Bilingual)",
+      "n_human": 10,
+      "pangram_verdict_counts": {
+        "Human": 10
+      },
+      "pangram_fp_nonhuman": 0,
+      "pangram_fpr_nonhuman_pct": 0.0,
+      "pangram_fp_strict_ai": 0,
+      "pangram_mean_fraction_any_ai": 0.0,
+      "pangram_docs_with_90pct_ai_window": 0,
+      "sapling_verdict_counts": {
+        "human": 10
+      },
+      "sapling_fp_nonhuman": 0,
+      "sapling_fpr_nonhuman_pct": 0.0,
+      "sapling_fp_strict_ai": 0,
+      "sapling_fp_score_ge_05": 0,
+      "sapling_mean_score": 0.0007,
+      "aiornot_fp": 10,
+      "aiornot_fpr_pct": 100.0,
+      "detectrlx_S512_fp_ge_05": 0,
+      "detectrlx_S512_mean_ai_prob": 0.0
+    },
+    {
+      "slice_id": "urd_Latn",
+      "slice_label": "Roman Urdu (Pre-2020 Google Dakshina)",
+      "n_human": 15,
+      "pangram_verdict_counts": {
+        "Human": 15
+      },
+      "pangram_fp_nonhuman": 0,
+      "pangram_fpr_nonhuman_pct": 0.0,
+      "pangram_fp_strict_ai": 0,
+      "pangram_mean_fraction_any_ai": 0.0,
+      "pangram_docs_with_90pct_ai_window": 0,
+      "sapling_verdict_counts": {
+        "human": 15
+      },
+      "sapling_fp_nonhuman": 0,
+      "sapling_fpr_nonhuman_pct": 0.0,
+      "sapling_fp_strict_ai": 0,
+      "sapling_fp_score_ge_05": 0,
+      "sapling_mean_score": 0.0292,
+      "aiornot_fp": 2,
+      "aiornot_fpr_pct": 13.33,
+      "detectrlx_S512_fp_ge_05": 0,
+      "detectrlx_S512_mean_ai_prob": 0.0
+    },
+    {
+      "slice_id": "hin_Latn",
+      "slice_label": "Roman Hindi (Pre-2020 Google Dakshina)",
+      "n_human": 10,
+      "pangram_verdict_counts": {
+        "Human": 10
+      },
+      "pangram_fp_nonhuman": 0,
+      "pangram_fpr_nonhuman_pct": 0.0,
+      "pangram_fp_strict_ai": 0,
+      "pangram_mean_fraction_any_ai": 0.0,
+      "pangram_docs_with_90pct_ai_window": 0,
+      "sapling_verdict_counts": {
+        "human": 10
+      },
+      "sapling_fp_nonhuman": 0,
+      "sapling_fpr_nonhuman_pct": 0.0,
+      "sapling_fp_strict_ai": 0,
+      "sapling_fp_score_ge_05": 0,
+      "sapling_mean_score": 0.0771,
+      "aiornot_fp": 2,
+      "aiornot_fpr_pct": 20.0,
+      "detectrlx_S512_fp_ge_05": 0,
+      "detectrlx_S512_mean_ai_prob": 0.0
+    }
+  ],
+  "human_totals_50": {
+    "n_human": 50,
+    "pangram_fp_nonhuman": 0,
+    "pangram_fpr_nonhuman_pct": 0.0,
+    "pangram_fp_strict_ai": 0,
+    "sapling_fp_nonhuman": 0,
+    "sapling_fpr_nonhuman_pct": 0.0,
+    "sapling_fp_strict_ai": 0,
+    "sapling_fp_score_ge_05": 0,
+    "aiornot_fp": 14,
+    "aiornot_fpr_pct": 28.0
+  },
+  "flagged_human_documents": [
+    {
+      "id": "KT_S6_Spanglish_H_01_mc4",
+      "slice_id": "Spanglish",
+      "source_corpus": "allenai_mc4_es_pre2021",
+      "registered_host": "glee.fandom.com",
+      "pangram_prediction_short": "Human",
+      "pangram_fraction_ai": 0.0,
+      "pangram_fraction_ai_assisted": 0.0,
+      "sapling_version": "ml20261222",
+      "sapling_language": "es",
+      "sapling_language_supported": true,
+      "sapling_verdict": "human",
+      "sapling_score": 0.0005,
+      "aiornot_is_detected": true,
+      "aiornot_confidence": 0.8247391526042688
+    },
+    {
+      "id": "KT_S6_Spanglish_H_02_mc4",
+      "slice_id": "Spanglish",
+      "source_corpus": "allenai_mc4_es_pre2021",
+      "registered_host": "rollingstone.com.mx",
+      "pangram_prediction_short": "Human",
+      "pangram_fraction_ai": 0.0,
+      "pangram_fraction_ai_assisted": 0.0,
+      "sapling_version": "ml20261222",
+      "sapling_language": "es",
+      "sapling_language_supported": true,
+      "sapling_verdict": "human",
+      "sapling_score": 0.0014,
+      "aiornot_is_detected": true,
+      "aiornot_confidence": 0.9448278987866107
+    },
+    {
+      "id": "KT_S6_Spanglish_H_03_mc4",
+      "slice_id": "Spanglish",
+      "source_corpus": "allenai_mc4_es_pre2021",
+      "registered_host": "interzonerock.blogspot.com",
+      "pangram_prediction_short": "Human",
+      "pangram_fraction_ai": 0.0,
+      "pangram_fraction_ai_assisted": 0.0,
+      "sapling_version": "ml20261222",
+      "sapling_language": "es",
+      "sapling_language_supported": true,
+      "sapling_verdict": "human",
+      "sapling_score": 0.0003,
+      "aiornot_is_detected": true,
+      "aiornot_confidence": 0.851957145815942
+    },
+    {
+      "id": "KT_S6_Spanglish_H_04_mc4",
+      "slice_id": "Spanglish",
+      "source_corpus": "allenai_mc4_es_pre2021",
+      "registered_host": "hoyesrock.com",
+      "pangram_prediction_short": "Human",
+      "pangram_fraction_ai": 0.0,
+      "pangram_fraction_ai_assisted": 0.0,
+      "sapling_version": "ml20261222",
+      "sapling_language": "es",
+      "sapling_language_supported": true,
+      "sapling_verdict": "human",
+      "sapling_score": 0.0003,
+      "aiornot_is_detected": true,
+      "aiornot_confidence": 0.9529609827556582
+    },
+    {
+      "id": "KT_S6_Spanglish_H_05_mc4",
+      "slice_id": "Spanglish",
+      "source_corpus": "allenai_mc4_es_pre2021",
+      "registered_host": "dodmagazine.es",
+      "pangram_prediction_short": "Human",
+      "pangram_fraction_ai": 0.0,
+      "pangram_fraction_ai_assisted": 0.0,
+      "sapling_version": "ml20261222",
+      "sapling_language": "es",
+      "sapling_language_supported": true,
+      "sapling_verdict": "human",
+      "sapling_score": 0.0004,
+      "aiornot_is_detected": true,
+      "aiornot_confidence": 0.9021053430457348
+    },
+    {
+      "id": "KT_S6_Spanglish_H_06_mc4",
+      "slice_id": "Spanglish",
+      "source_corpus": "allenai_mc4_es_pre2021",
+      "registered_host": "t13.cl",
+      "pangram_prediction_short": "Human",
+      "pangram_fraction_ai": 0.0,
+      "pangram_fraction_ai_assisted": 0.0,
+      "sapling_version": "ml20261222",
+      "sapling_language": "es",
+      "sapling_language_supported": true,
+      "sapling_verdict": "human",
+      "sapling_score": 0.0005,
+      "aiornot_is_detected": true,
+      "aiornot_confidence": 0.9655778864710333
+    },
+    {
+      "id": "KT_S6_Spanglish_H_07_mc4",
+      "slice_id": "Spanglish",
+      "source_corpus": "allenai_mc4_es_pre2021",
+      "registered_host": "biografias.es",
+      "pangram_prediction_short": "Human",
+      "pangram_fraction_ai": 0.0,
+      "pangram_fraction_ai_assisted": 0.0,
+      "sapling_version": "ml20261222",
+      "sapling_language": "es",
+      "sapling_language_supported": true,
+      "sapling_verdict": "human",
+      "sapling_score": 0.0025,
+      "aiornot_is_detected": true,
+      "aiornot_confidence": 0.969475468041418
+    },
+    {
+      "id": "KT_S6_Spanglish_H_08_mc4",
+      "slice_id": "Spanglish",
+      "source_corpus": "allenai_mc4_es_pre2021",
+      "registered_host": "antologiaradio.com",
+      "pangram_prediction_short": "Human",
+      "pangram_fraction_ai": 0.0,
+      "pangram_fraction_ai_assisted": 0.0,
+      "sapling_version": "ml20261222",
+      "sapling_language": "es",
+      "sapling_language_supported": true,
+      "sapling_verdict": "human",
+      "sapling_score": 0.0004,
+      "aiornot_is_detected": true,
+      "aiornot_confidence": 0.931385033137439
+    },
+    {
+      "id": "KT_S6_Spanglish_H_09_mc4",
+      "slice_id": "Spanglish",
+      "source_corpus": "allenai_mc4_es_pre2021",
+      "registered_host": "thelasttemptationofjaime.blogspot.com",
+      "pangram_prediction_short": "Human",
+      "pangram_fraction_ai": 0.0,
+      "pangram_fraction_ai_assisted": 0.0,
+      "sapling_version": "ml20261222",
+      "sapling_language": "es",
+      "sapling_language_supported": true,
+      "sapling_verdict": "human",
+      "sapling_score": 0.0006,
+      "aiornot_is_detected": true,
+      "aiornot_confidence": 0.9284273575899622
+    },
+    {
+      "id": "KT_S6_Spanglish_H_10_mc4",
+      "slice_id": "Spanglish",
+      "source_corpus": "allenai_mc4_es_pre2021",
+      "registered_host": "prensaescenario.com",
+      "pangram_prediction_short": "Human",
+      "pangram_fraction_ai": 0.0,
+      "pangram_fraction_ai_assisted": 0.0,
+      "sapling_version": "ml20261222",
+      "sapling_language": "es",
+      "sapling_language_supported": true,
+      "sapling_verdict": "human",
+      "sapling_score": 0.0003,
+      "aiornot_is_detected": true,
+      "aiornot_confidence": 0.9730325760765206
+    },
+    {
+      "id": "KT_S7_urd_Latn_H_09_dakshina",
+      "slice_id": "urd_Latn",
+      "source_corpus": "google_dakshina_v1.0_cc_by_sa_4.0",
+      "registered_host": "ur.wikipedia.org",
+      "pangram_prediction_short": "Human",
+      "pangram_fraction_ai": 0.0,
+      "pangram_fraction_ai_assisted": 0.0,
+      "sapling_version": "1.3.11",
+      "sapling_language": null,
+      "sapling_language_supported": null,
+      "sapling_verdict": "human",
+      "sapling_score": 0.0141,
+      "aiornot_is_detected": true,
+      "aiornot_confidence": 0.6053080097993996
+    },
+    {
+      "id": "KT_S7_urd_Latn_H_14_dakshina",
+      "slice_id": "urd_Latn",
+      "source_corpus": "google_dakshina_v1.0_cc_by_sa_4.0",
+      "registered_host": "ur.wikipedia.org",
+      "pangram_prediction_short": "Human",
+      "pangram_fraction_ai": 0.0,
+      "pangram_fraction_ai_assisted": 0.0,
+      "sapling_version": "1.3.11",
+      "sapling_language": null,
+      "sapling_language_supported": null,
+      "sapling_verdict": "human",
+      "sapling_score": 0.0354,
+      "aiornot_is_detected": true,
+      "aiornot_confidence": 0.5207283352122213
+    },
+    {
+      "id": "KT_S7_hin_Latn_H_04_dakshina",
+      "slice_id": "hin_Latn",
+      "source_corpus": "google_dakshina_v1.0_cc_by_sa_4.0",
+      "registered_host": "hi.wikipedia.org",
+      "pangram_prediction_short": "Human",
+      "pangram_fraction_ai": 0.0,
+      "pangram_fraction_ai_assisted": 0.0,
+      "sapling_version": "1.3.11",
+      "sapling_language": null,
+      "sapling_language_supported": null,
+      "sapling_verdict": "human",
+      "sapling_score": 0.1075,
+      "aiornot_is_detected": true,
+      "aiornot_confidence": 0.6536985358196016
+    },
+    {
+      "id": "KT_S7_hin_Latn_H_07_dakshina",
+      "slice_id": "hin_Latn",
+      "source_corpus": "google_dakshina_v1.0_cc_by_sa_4.0",
+      "registered_host": "hi.wikipedia.org",
+      "pangram_prediction_short": "Human",
+      "pangram_fraction_ai": 0.0,
+      "pangram_fraction_ai_assisted": 0.0,
+      "sapling_version": "1.3.11",
+      "sapling_language": null,
+      "sapling_language_supported": null,
+      "sapling_verdict": "human",
+      "sapling_score": 0.2284,
+      "aiornot_is_detected": true,
+      "aiornot_confidence": 0.7532095502760692
+    }
+  ],
+  "fertility_and_sapling_routing": [
+    {
+      "slice_id": "spa_Latn",
+      "role": "ai",
+      "n_docs": 30,
+      "mean_words_ws": 267.5,
+      "pangram42_tokens_per_ws_word": 1.3907,
+      "pangram42_api_wc_over_ws_ratio": 1.0,
+      "pangram42_words_per_512_tokens": 368.2,
+      "pangram42_mean_windows": 1,
+      "pangram42_multi_window_docs": 0,
+      "sapling_api_tokens_per_word": 1.256,
+      "qwen3_4b_tokens_per_word": 1.604,
+      "xlmr_detectrlx_tokens_per_word": 1.388,
+      "roberta_editlens_tokens_per_word": 2.166,
+      "sapling_versions": {
+        "ml20261222": 30
+      },
+      "sapling_detected_languages": {
+        "es": 30
+      },
+      "sapling_language_supported_raw": {
+        "True": 30
+      },
+      "sapling_language_supported_effective": {
+        "True": 30
+      },
+      "sapling_low_confidence_count": 0
+    },
+    {
+      "slice_id": "ind_Latn",
+      "role": "ai",
+      "n_docs": 30,
+      "mean_words_ws": 260,
+      "pangram42_tokens_per_ws_word": 1.8717,
+      "pangram42_api_wc_over_ws_ratio": 1.0,
+      "pangram42_words_per_512_tokens": 273.5,
+      "pangram42_mean_windows": 1,
+      "pangram42_multi_window_docs": 0,
+      "sapling_api_tokens_per_word": 2.683,
+      "qwen3_4b_tokens_per_word": 2.186,
+      "xlmr_detectrlx_tokens_per_word": 1.353,
+      "roberta_editlens_tokens_per_word": 2.798,
+      "sapling_versions": {
+        "1.3.11": 30
+      },
+      "sapling_detected_languages": {
+        "None": 30
+      },
+      "sapling_language_supported_raw": {
+        "None": 30
+      },
+      "sapling_language_supported_effective": {
+        "None": 30
+      },
+      "sapling_low_confidence_count": 0
+    },
+    {
+      "slice_id": "swh_Latn",
+      "role": "ai",
+      "n_docs": 30,
+      "mean_words_ws": 260.9,
+      "pangram42_tokens_per_ws_word": 2.4518,
+      "pangram42_api_wc_over_ws_ratio": 1.0,
+      "pangram42_words_per_512_tokens": 208.8,
+      "pangram42_mean_windows": 1,
+      "pangram42_multi_window_docs": 0,
+      "sapling_api_tokens_per_word": 2.783,
+      "qwen3_4b_tokens_per_word": 2.611,
+      "xlmr_detectrlx_tokens_per_word": 1.655,
+      "roberta_editlens_tokens_per_word": 2.911,
+      "sapling_versions": {
+        "1.3.11": 30
+      },
+      "sapling_detected_languages": {
+        "None": 30
+      },
+      "sapling_language_supported_raw": {
+        "None": 30
+      },
+      "sapling_language_supported_effective": {
+        "None": 30
+      },
+      "sapling_low_confidence_count": 0
+    },
+    {
+      "slice_id": "ben_Beng",
+      "role": "ai",
+      "n_docs": 30,
+      "mean_words_ws": 263.1,
+      "pangram42_tokens_per_ws_word": 2.7114,
+      "pangram42_api_wc_over_ws_ratio": 2.404,
+      "pangram42_words_per_512_tokens": 188.8,
+      "pangram42_mean_windows": 1,
+      "pangram42_multi_window_docs": 0,
+      "sapling_api_tokens_per_word": 6.303,
+      "qwen3_4b_tokens_per_word": 6.76,
+      "xlmr_detectrlx_tokens_per_word": 2.008,
+      "roberta_editlens_tokens_per_word": 12.568,
+      "sapling_versions": {
+        "1.3.11": 30
+      },
+      "sapling_detected_languages": {
+        "bn": 30
+      },
+      "sapling_language_supported_raw": {
+        "False": 30
+      },
+      "sapling_language_supported_effective": {
+        "False": 30
+      },
+      "sapling_low_confidence_count": 0
+    },
+    {
+      "slice_id": "tam_Taml",
+      "role": "ai",
+      "n_docs": 30,
+      "mean_words_ws": 259.9,
+      "pangram42_tokens_per_ws_word": 3.6607,
+      "pangram42_api_wc_over_ws_ratio": 3.746,
+      "pangram42_words_per_512_tokens": 139.9,
+      "pangram42_mean_windows": 2.07,
+      "pangram42_multi_window_docs": 10,
+      "sapling_api_tokens_per_word": 9.823,
+      "qwen3_4b_tokens_per_word": 10.81,
+      "xlmr_detectrlx_tokens_per_word": 2.458,
+      "roberta_editlens_tokens_per_word": 27.184,
+      "sapling_versions": {
+        "1.3.11": 30
+      },
+      "sapling_detected_languages": {
+        "ta": 30
+      },
+      "sapling_language_supported_raw": {
+        "False": 30
+      },
+      "sapling_language_supported_effective": {
+        "False": 30
+      },
+      "sapling_low_confidence_count": 0
+    },
+    {
+      "slice_id": "Hinglish",
+      "role": "ai",
+      "n_docs": 20,
+      "mean_words_ws": 266.7,
+      "pangram42_tokens_per_ws_word": 1.4627,
+      "pangram42_api_wc_over_ws_ratio": 1.001,
+      "pangram42_words_per_512_tokens": 350.0,
+      "pangram42_mean_windows": 1,
+      "pangram42_multi_window_docs": 0,
+      "sapling_api_tokens_per_word": 1.623,
+      "qwen3_4b_tokens_per_word": 1.502,
+      "xlmr_detectrlx_tokens_per_word": 1.453,
+      "roberta_editlens_tokens_per_word": 1.626,
+      "sapling_versions": {
+        "1.3.11": 20
+      },
+      "sapling_detected_languages": {
+        "None": 20
+      },
+      "sapling_language_supported_raw": {
+        "None": 20
+      },
+      "sapling_language_supported_effective": {
+        "None": 20
+      },
+      "sapling_low_confidence_count": 0
+    },
+    {
+      "slice_id": "urd_Latn",
+      "role": "ai",
+      "n_docs": 20,
+      "mean_words_ws": 269.1,
+      "pangram42_tokens_per_ws_word": 1.8976,
+      "pangram42_api_wc_over_ws_ratio": 1.0,
+      "pangram42_words_per_512_tokens": 269.8,
+      "pangram42_mean_windows": 1.2,
+      "pangram42_multi_window_docs": 1,
+      "sapling_api_tokens_per_word": 2.157,
+      "qwen3_4b_tokens_per_word": 2.0,
+      "xlmr_detectrlx_tokens_per_word": 1.678,
+      "roberta_editlens_tokens_per_word": 2.189,
+      "sapling_versions": {
+        "1.3.11": 20
+      },
+      "sapling_detected_languages": {
+        "None": 20
+      },
+      "sapling_language_supported_raw": {
+        "None": 20
+      },
+      "sapling_language_supported_effective": {
+        "None": 20
+      },
+      "sapling_low_confidence_count": 0
+    },
+    {
+      "slice_id": "Hinglish",
+      "role": "human",
+      "n_docs": 15,
+      "mean_words_ws": 274,
+      "pangram42_tokens_per_ws_word": 1.4818,
+      "pangram42_api_wc_over_ws_ratio": 1.002,
+      "pangram42_words_per_512_tokens": 345.5,
+      "pangram42_mean_windows": 1.07,
+      "pangram42_multi_window_docs": 1,
+      "sapling_api_tokens_per_word": 1.614,
+      "qwen3_4b_tokens_per_word": 1.485,
+      "xlmr_detectrlx_tokens_per_word": 1.317,
+      "roberta_editlens_tokens_per_word": 1.633,
+      "sapling_versions": {
+        "1.3.11": 15
+      },
+      "sapling_detected_languages": {
+        "None": 15
+      },
+      "sapling_language_supported_raw": {
+        "None": 15
+      },
+      "sapling_language_supported_effective": {
+        "None": 15
+      },
+      "sapling_low_confidence_count": 0
+    },
+    {
+      "slice_id": "Spanglish",
+      "role": "human",
+      "n_docs": 10,
+      "mean_words_ws": 269.2,
+      "pangram42_tokens_per_ws_word": 1.4324,
+      "pangram42_api_wc_over_ws_ratio": 1.008,
+      "pangram42_words_per_512_tokens": 357.4,
+      "pangram42_mean_windows": 1,
+      "pangram42_multi_window_docs": 0,
+      "sapling_api_tokens_per_word": 1.362,
+      "qwen3_4b_tokens_per_word": 1.559,
+      "xlmr_detectrlx_tokens_per_word": 1.443,
+      "roberta_editlens_tokens_per_word": 1.919,
+      "sapling_versions": {
+        "ml20261222": 10
+      },
+      "sapling_detected_languages": {
+        "es": 10
+      },
+      "sapling_language_supported_raw": {
+        "True": 10
+      },
+      "sapling_language_supported_effective": {
+        "True": 10
+      },
+      "sapling_low_confidence_count": 0
+    },
+    {
+      "slice_id": "urd_Latn",
+      "role": "human",
+      "n_docs": 15,
+      "mean_words_ws": 262.5,
+      "pangram42_tokens_per_ws_word": 1.9081,
+      "pangram42_api_wc_over_ws_ratio": 1.006,
+      "pangram42_words_per_512_tokens": 268.3,
+      "pangram42_mean_windows": 1,
+      "pangram42_multi_window_docs": 0,
+      "sapling_api_tokens_per_word": 2.111,
+      "qwen3_4b_tokens_per_word": 1.985,
+      "xlmr_detectrlx_tokens_per_word": 1.698,
+      "roberta_editlens_tokens_per_word": 2.136,
+      "sapling_versions": {
+        "1.3.11": 15
+      },
+      "sapling_detected_languages": {
+        "None": 15
+      },
+      "sapling_language_supported_raw": {
+        "None": 15
+      },
+      "sapling_language_supported_effective": {
+        "None": 15
+      },
+      "sapling_low_confidence_count": 0
+    },
+    {
+      "slice_id": "hin_Latn",
+      "role": "human",
+      "n_docs": 10,
+      "mean_words_ws": 265.4,
+      "pangram42_tokens_per_ws_word": 1.9386,
+      "pangram42_api_wc_over_ws_ratio": 1.007,
+      "pangram42_words_per_512_tokens": 264.1,
+      "pangram42_mean_windows": 1,
+      "pangram42_multi_window_docs": 0,
+      "sapling_api_tokens_per_word": 2.157,
+      "qwen3_4b_tokens_per_word": 2.008,
+      "xlmr_detectrlx_tokens_per_word": 1.754,
+      "roberta_editlens_tokens_per_word": 2.196,
+      "sapling_versions": {
+        "1.3.11": 10
+      },
+      "sapling_detected_languages": {
+        "None": 10
+      },
+      "sapling_language_supported_raw": {
+        "None": 10
+      },
+      "sapling_language_supported_effective": {
+        "None": 10
+      },
+      "sapling_low_confidence_count": 0
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+# Python and build caches
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# LaTeX intermediates (keep main.bbl and 00README.json for arXiv verification)
+paper/*.aux
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out
+paper/*.synctex.gz
+
+# Raw third-party corpora and commercial API logs (never published)
+data/
+*.checkpoint.jsonl
+
+# Private lab governance and author pre-read course (excluded from standalone public repo export)
+internal/

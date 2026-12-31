@@ -1,0 +1,75 @@
+{
+  "study_id": "RM-AI-DET-001",
+  "stage": "main_study",
+  "title": "Beyond the Monolingual Benchmark: Punctuation Blind Spots, Silent Router Fallbacks, and Script Gaps in Multilingual AI Text Detection",
+  "pre_specification": "Cryptographically hash-locked by SHA-256 prior to commercial API execution (not filed in an external registry).",
+  "corpus_locks": {
+    "main_corpus_5870_sha256": "affd16cc36aadb0327f1112fca5eb4cd1835ed2ef14009001adb913ad4b5301d",
+    "main_analysis_results_sha256": "d3c147cc1fed7976752abd79a0dfb86b5bf61a2d9ae9aa0635979a5b0cd9f8ca",
+    "qwen3_word_initial_control_sha256": "59ead409c65fb34a352af35b2d929c4cd60ef239846f17c8987286f95c8ddc3d"
+  },
+  "counts": {
+    "main_unique_docs": 5870,
+    "pre_study_unique_docs": 240,
+    "all_in_unique_docs": 6110,
+    "check_text_sentinel_slots": 120,
+    "unique_human_sentinel_anchors": 12,
+    "unedited_archival_humans_all_in": 2220
+  },
+  "word_bands": {
+    "binary_rq1_rq2": [240, 285],
+    "paired_triad_rq3": [320, 385]
+  },
+  "experiments": {
+    "rq1_monolingual": {
+      "docs_total": 2480,
+      "partitions": 15,
+      "cells": {
+        "C1_supported_latin": ["eng_Latn", "spa_Latn", "fra_Latn"],
+        "C2_supported_non_latin": ["hin_Deva", "arb_Arab", "urd_Arab"],
+        "C3_unsupported_latin": ["ind_Latn", "swh_Latn", "fil_Latn"],
+        "C4_unsupported_non_latin": ["ben_Beng", "tam_Taml", "tel_Telu"],
+        "P1A_supported_omitted_fnr": ["ell_Grek"],
+        "P1B_digraphic_serbian": ["srp_Cyrl", "srp_Latn"]
+      }
+    },
+    "rq2_bilingual_romanized": {
+      "new_docs_total": 2100,
+      "regimes": {
+        "M1_stem_borrowing": {"pairs": ["es-en", "hi-en", "ar-en", "ur-en"], "docs": 640},
+        "M2_code_switching": {"pairs": ["es-en", "hi-en", "ar-en", "ur-en"], "docs": 800, "min_cmi": 0.20},
+        "M3_primary_romanized": {"slices": ["hin_Latn", "urd_Latn", "ben_Latn"], "docs": 600},
+        "M3_exploratory_unpooled": {"slices": ["arb_Latn"], "docs": 60}
+      }
+    },
+    "rq3_paired_triads": {
+      "docs_total": 1290,
+      "strata": ["spa_Latn", "arb_Arab", "hin_Deva", "urd_Arab", "ben_Beng"],
+      "hosts_per_stratum": 80,
+      "arms": ["0pct_host", "30pct_interior_splice", "lt20pct_light_polish"]
+    },
+    "rq4_whitebox_and_fertility": {
+      "detectrlx_windows": [128, 256, 512],
+      "qwen3_windows": [128, 256, 512, 1024],
+      "qwen3_strided_docs": 1440,
+      "switch_alignment_docs": 320,
+      "monolingual_word_initial_control_docs": 200
+    }
+  },
+  "statistical_protocol": {
+    "multiplicity_correction": "holm_bonferroni_step_down",
+    "equivalence_test": "schuirmann_tost",
+    "equivalence_margin_pp": 5.0,
+    "bootstrap_iterations": 1000,
+    "rank_floor_clamp": 0.0001,
+    "primary_contrasts": {"rq1": 18, "rq2": 10, "rq3": 9, "total": 37}
+  },
+  "archival_human_corpora": [
+    {"name": "FineWeb2", "license": "ODC-By 1.0", "cutoff": "CC-MAIN-2021-49"},
+    {"name": "FineWeb", "license": "ODC-By 1.0", "cutoff": "pre-2022"},
+    {"name": "XL-Sum", "license": "CC BY-NC-SA 4.0", "cutoff": "pre-2021"},
+    {"name": "Google Dakshina", "license": "CC BY-SA 4.0", "cutoff": "pre-2020"},
+    {"name": "Wiki-40B", "license": "CC BY-SA 4.0", "cutoff": "pre-2020"},
+    {"name": "mC4", "license": "ODC-By 1.0", "cutoff": "pre-2022"}
+  ]
+}

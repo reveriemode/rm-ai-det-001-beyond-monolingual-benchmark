@@ -1,0 +1,803 @@
+\documentclass{article}
+
+\usepackage[preprint]{neurips_2026}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\hypersetup{
+  pdftitle={Beyond the Monolingual Benchmark: Punctuation Blind Spots, Silent Router Fallbacks, and Script Gaps in Multilingual AI Text Detection},
+  pdfauthor={Mohammed Sameer Khan}
+}
+\usepackage{url}
+\usepackage{xurl}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{multirow}
+
+\newcommand{\cond}[1]{\textsf{#1}}
+
+\title{Beyond the Monolingual Benchmark:\\Punctuation Blind Spots, Silent Router Fallbacks, and Script Gaps in Multilingual AI Text Detection}
+
+\author{%
+  Mohammed Sameer Khan\\
+  Reverie Mode\\
+  \texttt{sameer@reveriemode.org}
+}
+
+\raggedbottom
+\emergencystretch=3em
+\hbadness=3500
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Single-language web benchmarks hide how AI-text detectors behave across global scripts, mixed-language writing, and partial edits. Two commercial APIs take opposite designs. \cond{Pangram~4.2} scores any input without an unsupported-language warning and omits unsupported-language recall from its model card. Auto-routed \cond{Sapling} dispatches recognized non-English text to a multilingual classifier and sends unrecognized text to an English fallback. We test commercial and open-weight detectors across 6,110 pre-2022 archival human and native 2026 machine passages spanning fifteen language-script slices, bilingual mixing, South Asian Romanization, and paired partial-edit triads. \cond{Pangram~4.2} makes zero false-positive calls on unedited archival human prose and transfers cleanly to unsupported Latin scripts, supported Greek, digraphic Serbian, Bengali, and code-switching, yet shows generator-dependent recall gaps in unsupported Dravidian scripts, missing 46.67\% of pure Telugu machine essays under strict full-AI labels (13.33\% labeled wholly human). Consistent with every observed span boundary landing on ASCII sentence stops rather than Indic dandas or Urdu full stops, it also labels most South Asian interior AI paragraph splices wholly human. Auto-routed \cond{Sapling} omits its language-support fields on 70.50\% of supported-script and 99.50\% of Romanized code-switching, and misses 97.33\% of Romanized South Asian machine prose at its default verdict cutoff despite high continuous ranking.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+AI-text detectors sit inside moderation queues, newsrooms, review filters, and academic-integrity workflows worldwide~\citep{turnitin2026faq,saha2026policies}. Early audits showed that English-trained classifiers frequently misflagged non-native English essays~\citep{liang2023gpt}. Commercial vendors responded with multilingual models backed by million-document web false-positive tests. Both \cond{Pangram~4.2}~\citep{glickenhaus2026pangram42} and \cond{Sapling}~\citep{sapling2026docs} officially support 24 languages (English plus 23 non-English languages). On its December 2026 model card, \cond{Pangram~4.2} reports a 0.0107\% false-positive rate (FPR) on 1,000,000 English \texttt{FineWeb} documents and a 0.007\% FPR across 996,273 non-English \texttt{FineWeb2}~\citep{penedo2025fineweb2} documents spanning 104 languages (0.009\% across its 23 supported non-English languages and 0.002\% across 81 unsupported languages), stating that the detector works outside its official support set through cross-lingual generalization~\citep{glickenhaus2026pangram42}.
+
+That benchmark table leaves an unmeasured failure mode~\citep{jacobs2021measurement}. When an API returns unlabeled \texttt{Human} verdicts on unfamiliar scripts without an unsupported-language flag, quiet abstention and genuine cross-lingual transfer produce the exact same 0.002\% FPR cell. Neither the \cond{Pangram~4.2} model card nor the \cond{Pangram~4} technical report~\citep{glickenhaus2026pangram} publishes false-negative rates (FNR) on any of the 81 unsupported \texttt{FineWeb2} languages (including Bengali, Indonesian, Swahili, Telugu, Tamil, and Filipino). Even inside the 24 supported languages, \citet{glickenhaus2026pangram} omit FNR on five non-English languages in Table~8 (including non-Latin Greek), report an Urdu FNR (5.32\%) more than 15 times higher than English (0.34\%), and state in Section~5.6 that \emph{``the effects of tokenization on multilingual AI-text detection remain unknown.''} By contrast, \cond{Sapling} routes those 23 supported non-English languages automatically to its multilingual model (\texttt{ml20261222}) when called without a version pin, while documenting \texttt{language\_supported: false} and English fallback on unsupported inputs~\citep{sapling2026docs}.
+
+Everyday multilingual writing also crosses scripts, punctuation systems, and authorship boundaries. Engineers and reporters in Spanish, Hindi, Arabic, and Urdu drop untranslated English technical nouns into native sentences. Bilingual writers switch clauses mid-sentence across two supported languages, and hundreds of millions of South Asian readers write reviews and commentary in Latin letters (\texttt{hin\_Latn}, \texttt{urd\_Latn}, \texttt{ben\_Latn})~\citep{roark2020dakshina,penedo2025fineweb2}. Meanwhile, partial edits inside native-script drafts terminate sentences with Devanagari or Bengali dandas (\texttt{U+0964}) or Urdu full stops (\texttt{U+06D4}) rather than ASCII periods. Recent open-detector studies document degradation on short code-mixed tweets~\citep{hasan2026codemixed}, short Romanized Banglish and Hinglish posts~\citep{hira2026banglishaigt,basu2026truthlens}, web rewrites~\citep{chernikov2026wattle}, and low-resource synthetic news~\citep{lucas2026bluff,agrahari2026bhaid}, whereas Indic benchmarks such as \cond{IndicDetect}~\citep{devalla2026indicdetect} discard any text with more than 5\% out-of-script tokens. How deployed commercial span APIs and open detectors behave on long-form multilingual, Romanized, and partially spliced prose remains untested.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.88cm,y=1cm,font=\scriptsize]
+  % ================ PANEL A: Punctuation Span Merging vs Dravidian Span Heterogeneity ================
+  \node[anchor=west,font=\footnotesize\bfseries] at (0.0,4.30) {(a) Span splitting across scripts and stops};
+
+  % Row 1: ASCII-period splices (Spanish / Arabic)
+  \node[anchor=east,align=right] at (2.35,3.28) {\textbf{Spanish / Arabic}\\ASCII `\texttt{.}' stops};
+  \fill[black!8,draw=black!45] (2.48,3.05) rectangle (7.58,3.51);
+  \fill[red!70!black!22,draw=red!75!black,thick] (4.22,3.05) rectangle (5.92,3.51);
+  \node at (3.35,3.28) {Human P0};
+  \node[red!65!black,font=\scriptsize\bfseries] at (5.07,3.28) {30\% AI P1};
+  \node at (6.75,3.28) {Human P2};
+  \draw[blue!70!black,thick,<->] (2.48,3.65) -- (4.20,3.65) node[midway,above=0.5pt] {Span 1};
+  \draw[red!75!black,thick,<->] (4.24,3.65) -- (5.90,3.65) node[midway,above=0.5pt] {AI ($\sim$29\%)};
+  \draw[blue!70!black,thick,<->] (5.94,3.65) -- (7.58,3.65) node[midway,above=0.5pt] {Span 3};
+
+  % Row 2: Danda / Urdu full-stop splices (Hindi / Bengali / Urdu)
+  \node[anchor=east,align=right] at (2.35,2.08) {\textbf{Hindi / Bengali / Urdu}\\\texttt{U+0964} / \texttt{U+06D4}};
+  \fill[black!8,draw=black!45] (2.48,1.85) rectangle (7.58,2.31);
+  \fill[red!70!black!22,draw=red!75!black,dashed,thick] (4.22,1.85) rectangle (5.92,2.31);
+  \node at (3.35,2.08) {Human P0};
+  \node[red!65!black] at (5.07,2.08) {30\% AI P1};
+  \node at (6.75,2.08) {Human P2};
+  \draw[orange!85!black,very thick,<->] (2.48,2.45) -- (7.58,2.45)
+    node[midway,above=0.5pt,font=\scriptsize\bfseries] {0 splits: 1 merged Human span (0\%)};
+
+  % Row 3: Pure Dravidian AI (Tamil / Telugu, ASCII '.')
+  \node[anchor=east,align=right] at (2.35,0.92) {\textbf{Tamil / Telugu AI}\\ASCII `\texttt{.}' (3.6-3.7)};
+  \fill[red!70!black!20,draw=red!75!black] (2.48,0.69) rectangle (4.18,1.15);
+  \fill[black!10,draw=black!50] (4.18,0.69) rectangle (5.88,1.15);
+  \fill[red!70!black!20,draw=red!75!black] (5.88,0.69) rectangle (7.58,1.15);
+  \node[red!70!black] at (3.33,0.92) {AI span};
+  \node[black!80] at (5.03,0.92) {Human dip};
+  \node[red!70!black] at (6.73,0.92) {AI span};
+  \node[anchor=west,black!80] at (2.48,0.32) {Sentence dips split at `\texttt{.}' into \texttt{Mixed}.};
+
+  % ================ PANEL B: Measured Qwen3-4B Switch-Point NLL Profile ================
+  \node[anchor=west,font=\footnotesize\bfseries] at (8.35,4.30) {(b) Measured Qwen3-4B switch NLL};
+
+  % X: k in [-4..+3] -> x = 9.40 + 0.62*(k + 4) -> [-4:9.40, -3:10.02, -2:10.64, -1:11.26, 0:11.88, 1:12.50, 2:13.12, 3:13.74]
+  % Y: NLL in [2.5, 6.5] -> y = 0.95 + 0.68*(nll - 2.5)
+  \draw[->,thick,black!80] (9.15,0.95) -- (14.05,0.95);
+  \draw[->,thick,black!80] (9.15,0.95) -- (9.15,3.88);
+  \node[anchor=north,black!85] at (11.60,0.48) {Token offset $k$ from switch word};
+  \node[rotate=90,anchor=south,black!85] at (8.55,2.40) {Mean NLL (nats)};
+
+  \foreach \nll/\yl in {3/1.29, 4/1.97, 5/2.65, 6/3.33} {
+    \draw[black!12] (9.15,\yl) -- (13.90,\yl);
+    \draw[black!70] (9.08,\yl) -- (9.15,\yl) node[left=1.5pt] {\nll};
+  }
+  \foreach \k/\xl in {-4/9.40, -2/10.64, 0/11.88, +2/13.12} {
+    \draw[black!70] (\xl,0.88) -- (\xl,0.95) node[below=1.5pt] {\k};
+  }
+
+  \draw[dotted,black!60,thick] (11.88,0.95) -- (11.88,3.55);
+
+  % Measured non-switch word-initial control on M2 AI:
+  \draw[red!75!black,thick,dashed]
+    (9.40,1.710) -- (10.02,1.721) -- (10.64,1.788) -- (11.26,1.512)
+    -- (11.88,1.707) -- (12.50,1.519) -- (13.12,1.481) -- (13.74,1.695);
+
+  % Measured M2 AI switch boundary curve:
+  \draw[blue!75!black,very thick]
+    (9.40,1.612) -- (10.02,1.524) -- (10.64,1.506) -- (11.26,1.249)
+    -- (11.88,3.433) -- (12.50,2.224) -- (13.12,1.809) -- (13.74,1.763);
+  \fill[blue!75!black] (11.88,3.433) circle[radius=1.9pt];
+  \fill[red!75!black] (11.88,1.707) circle[radius=1.6pt];
+
+  \node[blue!75!black,anchor=south west] at (11.90,3.46) {6.15 nats};
+  \draw[<->,black!75,thick] (12.18,1.707) -- (12.18,3.433) node[midway,right=2pt,align=left] {$+2.82$ excess\\($+2.77$ raw)};
+
+  % Upper-left Panel B legend in clear sky above baseline curves
+  \draw[blue!75!black,very thick] (9.30,3.66) -- (9.65,3.66) node[right=2pt,black!85] {Switch ($k{=}0$)};
+  \draw[red!75!black,thick,dashed] (9.30,3.30) -- (9.65,3.30) node[right=2pt,black!85] {Non-switch word};
+\end{tikzpicture}
+\caption{Failure mechanisms evaluated across 6,110 documents. \textbf{(a)} In commercial span localization (\cond{Pangram~4.2}), ASCII-period Spanish and Arabic triads split cleanly around interior 30\% AI paragraphs, whereas non-ASCII dandas (\texttt{U+0964}) and Urdu full stops (\texttt{U+06D4}) receive zero span splits and fuse into a single majority-human span; in pure Tamil and Telugu AI essays (which use ASCII periods), generator-dependent sentence dips split into post-merge \texttt{Mixed} spans. \textbf{(b)} Measured \cond{Qwen3-4B} token negative log-likelihood (NLL) around 2,980 code-switch boundaries ($n = 80$ strided \cond{M2} AI essays) spikes to $6.152$~nats at $k = 0$ ($+2.774$~nats over pre-switch subwords; $+2.822$~nats excess over 10,263 within-document non-switch word starts).}
+\label{fig:mechanisms}
+\end{figure}
+
+\paragraph{Study design and main findings.}
+We evaluate commercial APIs (\cond{Pangram~4.2}, auto-routed \cond{Sapling}, and a 240-document feasibility pre-study on \cond{AI or Not}), open multilingual detectors (\cond{DetectRL-X}~\citep{wu2026detectrlx}, \cond{Qwen3-4B} \cond{Fast-DetectGPT}~\citep{bao2024fast}, and zero-shot \cond{Qwen3-4B} NLL and token-jump probes), and English-trained transfer probes (\cond{EditLens}~\citep{thai2025editlens}, \cond{ModernBERT-RAID}~\citep{dugan2024raid}) across 6,110 unique documents (240 in the pre-study and 5,870 in the main benchmark, plus 120 check-text calls across 12 fixed human anchors). Corpus, generation-spec, sentinel, and manual-audit manifests were SHA-256 locked before commercial scoring (not filed in an external registry), whereas runtime prompt wrappers and our 37-contrast Holm-corrected~\citep{holm1979simple} and $\pm 5$ percentage-point (pp) Two One-Sided Tests (TOST)~\citep{schuirmann1987comparison} analysis script implement our pre-scoring study plan in unhashed code alongside post-hoc audits (Appendix~\ref{app:prespec_registry}). Four verified findings emerge:
+\begin{itemize}[leftmargin=1.4em,itemsep=1.5pt,topsep=2pt]
+\item \textbf{Cross-lingual Latin transfer vs.\ generator-dependent Dravidian recall gaps (RQ1):} \cond{Pangram~4.2} records 0 false positives across all 2,220 unedited archival pre-2022 human passages (holding at 0.00\% on our zero-digit human sensitivity subset) and achieves 0.00\% strict-AI FNR ($\pm 5$~pp TOST $p < 0.0001$) on unsupported Latin (\texttt{id, sw, fil}), supported omitted-FNR \cond{Greek}, digraphic \cond{Serbian} (\texttt{srp\_Cyrl} vs.\ \texttt{srp\_Latn}), and unsupported \cond{Bengali}, showing that its low FPR does not stem from blanket abstention. In unsupported Dravidian scripts, \cond{Pangram~4.2} misses 20.00\% strict AI (2.50\% full \texttt{Human}) in \cond{Tamil} and 46.67\% strict AI (13.33\% full \texttt{Human}) in \cond{Telugu}. Within Tamil ($p = 0.99$) and Telugu ($p = 0.48$), subword fertility does not predict misses; instead, generator model strongly modulates recall (\texttt{claude-sonnet-5-5} misses 35.71\%/64.29\% vs.\ \texttt{gpt-6-luna} 4.76\%/35.71\%), and Tamil and Telugu misses split at ASCII periods into \texttt{Mixed} verdicts.
+\item \textbf{Omitted router support fields and fallback threshold miscalibration (RQ2):} Auto-routed \cond{Sapling} achieves 0.00\% AI FNR whenever \texttt{ml20261222} triggers, yet omits the \texttt{language} and \texttt{language\_supported} fields (with \texttt{low\_confidence: false}, routing to its live English classifier \texttt{version: "1.3.11"}) on 70.50\% ($282/400$) of supported-script code-switching (\texttt{es-en, ar-en}), 99.50\% ($398/400$) of Romanized code-switching (\texttt{hi-en, ur-en}), and 100.00\% ($660/660$) of pure Romanized passages. On primary South Asian Romanization (\texttt{hin\_Latn, urd\_Latn, ben\_Latn}), \cond{Sapling} misses 97.33\% ($292/300$) of AI at its default verdict cutoff despite 0.9454 to 0.9810 continuous AUROC, revealing an uncalibrated fallback threshold rather than absent ranking signal (unlike native Bengali at 0.6793 AUROC and Tamil at 0.8230).
+\item \textbf{An unconfounded non-ASCII punctuation blind spot on 30\% AI splices (RQ3):} Our paired triad design ($1{,}290$ non-English passages built on identical parent hosts, matching genre and digit rates) exposes a severe partial-splice gap. Across 490 interior 30\%-AI paragraph splices, \cond{Pangram~4.2} recovers 28.91\% mean AI share in \cond{Spanish} and 28.99\% in \cond{Arabic} (ASCII periods), yet misses 72.73\% ($80/110$) in \cond{Hindi}, 100.00\% ($80/80$) in \cond{Bengali}, and 100.00\% ($80/80$) in \cond{Urdu} as 100\% \texttt{Human}. Within \texttt{FineWeb2} Hindi alone, multi-period hosts detect $7/11$ splices ($7/8$ unique hosts) versus $0/44$ splices ($0/32$ unique hosts, per-host Fisher $p = 4.3 \times 10^{-7}$, per-splice $p = 1.6 \times 10^{-6}$) on danda-dominant hosts ($\le 1$ ASCII period), consistent with 100.00\% ($1{,}451/1{,}451$) of \cond{Pangram~4.2}'s observed span breaks falling on ASCII \texttt{.}, \texttt{?}, or \texttt{!}. On $<20\%$-edit grammar polishes ($n = 400$), \cond{Pangram~4.2} labels 400/400 \texttt{Human}, whereas \cond{Sapling}'s uplift over 0\% hosts survives Holm correction only in \cond{Urdu} ($+21.25$~pp, $p_{\text{Holm}} = 0.00017$).
+\item \textbf{128-token headroom recovery and word-initial-controlled switch spikes (RQ4):} Expanding \cond{DetectRL-X} from 128 to 512 tokens follows a 128-token headroom split across all 12 slices, adding $+0.1148$ to $+0.1822$ AUROC across the nine slices starting at $0.7900$ to $0.8727$ (including English at $+0.1801$ and Urdu at $+0.1822$) versus $+0.0125$ to $+0.0567$ on the three slices already near ceiling (\texttt{ar, es, fr}); unflipped \cond{Fast-DetectGPT} curvature rises from 0.6875 to 0.8825 at $S = 1024$ in Telugu ($n = 20{+}20$) while inverting on pre-2022 European web text, and code-switch boundaries inject $+2.822$~nats of excess \cond{Qwen3-4B} NLL above within-document non-switch word starts ($p = 4.5 \times 10^{-33}$).
+\end{itemize}
+
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Multilingual and Indic machine-text benchmarks.}
+Early multilingual suites such as \cond{MULTITuDE}~\citep{macko2023multitude}, \cond{M4GT-Bench}~\citep{wang2024m4gtbench}, and \cond{MultiSocial}~\citep{macko2024multisocial} evaluated 11 to 22 languages on 2023 and 2024 generators. Recent 2025 and 2026 benchmarks widen language coverage on open-weight classifiers. \cond{DetectRL-X}~\citep{wu2026detectrlx} tests 12 open detectors across eight high-resource languages, \cond{CEAID}~\citep{macko2025ceaid} studies Central European obfuscation, and \cond{PAWN++}~\citep{chernikov2026wattle} pairs 41,300 web rewrites and continuations with pre-AI web pages across seven languages. \cond{BLUFF}~\citep{lucas2026bluff} benchmarks synthetic and hybrid disinformation across 58 low-resource languages, reporting a 25.3\% Macro-F1 drop in low-resource settings. In South Asian scripts, \cond{BHAID}~\citep{agrahari2026bhaid} covers nine native-script Indian languages, whereas \cond{IndicDetect}~\citep{devalla2026indicdetect} tests Hindi, Telugu, and Tamil after discarding every sample with $>5\%$ out-of-script tokens, flagging code-mixed, transliterated, and partially edited prose as open gaps. None of these benchmarks audits \cond{Pangram~4.2}'s 104-language generalization claim against \cond{Sapling}'s auto-router or links live API span metadata to native-punctuation splice failures.
+
+\paragraph{Code-switching, Romanization, and partial-edit localization.}
+Open-weight detectors degrade sharply when bilingual writers mix lexicons or scripts in short social posts. \citet{hasan2026codemixed} evaluate 13 open detectors on 8,988 Hinglish and Spanglish tweets and observe heavy zero-shot false alarms on human code-mixing. \cond{BanglishAIGT}~\citep{hira2026banglishaigt} studies short Romanized Bengali posts, \cond{TruthLens}~\citep{basu2026truthlens} tests Romanized Hinglish sentences under iterative paraphrasing, and \cond{AINA-KK}~\citep{ozaman2026ainakk} compares Cyrillic and Latin-2021 Kazakh across five English-only classifiers. Because tweets and single sentences fall below commercial 50-word Intended-Usage floors, we test 240 to 285-word multi-paragraph passages across four 100\%-supported bilingual pairs and human-attested \texttt{Google Dakshina}~\citep{roark2020dakshina} Wikipedia Romanization.
+
+For mixed and edited documents, zero-shot likelihood methods~\citep{bao2024fast,hans2024binoculars,chen2026contradetect} and representational classifiers (\cond{M-TRUST}~\citep{kumar2026mtrust}) produce document-level scores, whereas sliding-window and span localizers (\cond{Pangram~4}~\citep{glickenhaus2026pangram}, \cond{EditLens}~\citep{thai2025editlens}, \cond{GigaCheck}~\citep{tolstykh2024gigacheck,tolstykh2025llmtrace}) estimate AI text fractions. Prior edit studies examine binary false positives on polished Arabic~\citep{almohaimeed2025arapt} or English co-writing~\citep{dycke2026aitdna,saha2026policies,dugan2024raid}. Cross-script AI-share recovery on 30\% interior splices and $<20\%$-edit polishes paired on identical non-English parent hosts has not been measured.
+
+\section{Testable Failure Hypotheses Across Multilingual Pipelines}
+\label{sec:mechanisms}
+
+Figure~\ref{fig:mechanisms} illustrates three testable failure hypotheses across commercial and open detection pipelines, rather than pre-asserted universal laws.
+
+\paragraph{H1: Cross-lingual transfer versus script, generator, and window-budget limits.}
+When an input sits outside a detector's supervised language set, an API without an unsupported-language warning (\cond{Pangram~4.2}) could reach 0.002\% unsupported \texttt{FineWeb2} FPR either through genuine cross-lingual transfer or through conservative \texttt{Human} abstention. Subword tokenizers also split non-Latin scripts into more subwords per whitespace word than Latin scripts~\citep{petrov2023language}. For a document $x$ with $N_{\text{words}}$ whitespace words and $N_{\text{tokens}}$ subwords, subword fertility is $\phi(x) = N_{\text{tokens}} / N_{\text{words}}$, so an encoder window of $S$ tokens spans
+\begin{equation}
+W_{\text{eff}}(x) = \frac{S}{\phi(x)} \quad \text{words per window.}
+\label{eq:weff}
+\end{equation}
+At $\phi > 3.5$ tokens/word, a 512-token window covers fewer than 146 words. In \cond{Pangram~4.2}'s JSON response, returned segments (\texttt{answer.windows}) represent \emph{post-merge output spans} formed after scoring overlapping internal windows and merging contiguous regions that share a predicted label and confidence tier~\citep{glickenhaus2026pangram,glickenhaus2026pangram42}, while reporting exact \texttt{token\_length} and internal \texttt{word\_count} per span. Summing \texttt{token\_length} gives the exact production token count $N_{\text{tokens}}$, allowing us to test whether unsupported recall losses track within-language subword fertility $\phi(x)$, generator model, or post-merge span heterogeneity.
+
+\paragraph{H2: Omitted router support fields and fallback threshold miscalibration.}
+An API with front-door language identification (\cond{Sapling}) dispatches recognized text in its 23 supported non-English languages to \texttt{ml20261222}, while documenting \texttt{language\_supported: false} and English fallback on unsupported inputs~\citep{sapling2026docs}. We test two failure modes when inputs cross scripts (digraphic \cond{Serbian} \texttt{srp\_Cyrl} vs.\ \texttt{srp\_Latn}, and South Asian Romanization \texttt{hin\_Latn, urd\_Latn, ben\_Latn}) or mix two supported languages mid-sentence: (i) whether the router omits the \texttt{language} and \texttt{language\_supported} fields from its response instead of returning \texttt{false}, hiding fallback operation from callers; and (ii) whether high fallback FNR reflects absent continuous ranking signal (low AUROC) or an uncalibrated default 0.5 verdict threshold on out-of-distribution Latin text.
+
+\paragraph{H3: Non-ASCII sentence stops in paired triads and switch-point NLL spikes.}
+Binary tests pit old web pages against freshly prompted machine essays, mixing in era and formatting quirks. Our paired \textbf{RQ3} triads ($1{,}290$ passages) cut those confounds out. We take the exact same pre-2022 non-English parent hosts and score them three ways: unedited at 0\% AI, with one middle 30\% AI paragraph (\texttt{P1}), and after $<20\%$-edit grammar copy-editing. If a span splitter cuts text at ASCII periods (\texttt{.}, \texttt{?}, \texttt{!}, standard in Spanish and Modern Standard Arabic) while skipping Indic dandas (\texttt{U+0964}) and Urdu full stops (\texttt{U+06D4}), the 105-word AI paragraph stays glued to its human neighbors (Figure~\ref{fig:mechanisms}a). On white-box causal models, we also check whether mid-sentence language switches add extra NLL spikes at switch word starts ($k = 0$) above normal word-initial subword surprise (Figure~\ref{fig:mechanisms}b).
+
+\section{Experimental Design, Corpora, and Surface-Cue Audit}
+\label{sec:method}
+
+\paragraph{Word bands, archival human provenance, and preprocessing disclosure.}
+All experiments use \emph{zero machine translation} and whitespace-delimited languages so per-100-word commercial billing tiers and 50-word floors apply uniformly~\citep{glickenhaus2026pangram42}. Binary documents (\textbf{RQ1}, \textbf{RQ2}, the 240-document pre-study, and 120 check-text calls) contain \textbf{240 to 285 whitespace words} (3 credits flat), and \textbf{RQ3} triads contain \textbf{320 to 385 whitespace words} (4 credits flat). Unedited archival human documents ($2{,}220$ commercial-scored: $50$ pre-study + $2{,}170$ main, 0.0\% overlap, plus $15$ offline pre-2021 Spanish sanity controls) come from six pre-ChatGPT archival corpora: (1) \texttt{FineWeb2}~\citep{penedo2025fineweb2} (\texttt{ODC-By 1.0}, restricted to \texttt{dump <= "CC-MAIN-2021-49"}, domain-capped at $\le 3$ docs/host across verified \cond{GlotLID}~\citep{kargaran2023glotlid} buckets; $1{,}000$ main docs supplying 50\% of non-English \textbf{RQ1}/\textbf{RQ3}/\cond{M3} humans, 100\% of Romanized \cond{M2} \texttt{hi-en}/\texttt{ur-en} humans from \texttt{hin\_Latn}/\texttt{urd\_Latn}, 74 \cond{M1} humans, and 6 \cond{M2} \texttt{es-en}/\texttt{ar-en} humans); (2) English \texttt{FineWeb}~\citep{penedo2024fineweb} (\texttt{ODC-By 1.0}, pre-2022; 20 English \textbf{RQ1} humans); (3) \texttt{XL-Sum}~\citep{hasan2021xlsum} (\texttt{CC BY-NC-SA 4.0} non-commercial research use; 490 pre-2021 BBC News articles providing 50\% non-\texttt{FineWeb2} controls across 10 languages plus unpaired digraphic Serbian stories, 25 BBC + 25 \texttt{FineWeb2} per script); (4) \texttt{Google Dakshina}~\citep{roark2020dakshina} (\texttt{CC BY-SA 4.0}; 150 main + 25 pre-study pre-2020 Romanized Wikipedia passages for Hindi, Urdu, and Bengali reassembled at multi-sentence document boundaries, 50\% of \cond{M3 Primary}); (5) \texttt{Wiki-40B}~\citep{guo2020wiki40b} (\texttt{CC BY-SA 4.0}; 70 pre-2020 encyclopedia excerpts: 20 English, 25 Greek, 25 Filipino in \textbf{RQ1}); and (6) pre-2022 \texttt{mC4}~\citep{xue2021mt5} (440 main + 25 pre-study passages supplying 246 of the 320 \cond{M1} STEM humans alongside 95 \cond{M2} \texttt{es-en} and 99 \cond{M2} \texttt{ar-en} humans, checked via a 50-document manual audit before hash lock). While wording was never LLM-edited, our ingestion script (\texttt{fetch\_main\_humans\_001.py}) applied deterministic Unicode \texttt{NFC} normalization, converted legacy typographic dashes and ellipses to commas and periods, collapsed repeated whitespace, and grouped sentences into 2 to 3 clean paragraphs so human and AI texts passed the same prose-hygiene linter.
+
+\paragraph{Generation pipeline, corpus surface-cue audit, and zero-digit sensitivity check.}
+All 3,700 main-study machine and hybrid passages (plus 190 pre-study AI passages) were generated natively in-language inside an empty sandbox with extended thinking disabled (\texttt{effort = low}) and zero external tools; all 890 host-conditioned \textbf{RQ3} rows ran strictly on zero-retention runners. Realized sub-models across the 3,700 generated main documents are \texttt{claude-sonnet-5-5} ($1{,}352$ docs: $1{,}297$ primary + $55$ attempt-6 rescues), \texttt{gpt-6-luna} ($1{,}263$), \texttt{claude-haiku-5-5} ($1{,}020$ zero-retention third-tier/offloaded slots), \texttt{deepseek-v4.1-flash-free} ($46$ synthetic topic-only \textbf{RQ1} docs, plus $1$ \texttt{openrouter-free} doc), and local \texttt{Qwen/Qwen3-4B-Instruct-2507} ($18$ stratified CPU docs). Overall, 80.30\% ($2{,}971/3{,}700$) passed on Attempt~1; dropping all 55 Attempt-6 rescues leaves every headline rate intact (Appendix~\ref{app:generators}). Verbatim prompts appear in Appendix~\ref{app:prompts}.
+
+We also checked surface differences between pre-2022 archival web prose and prompted 2026 machine text in binary \textbf{RQ1} and \textbf{RQ2}. Three artifacts showed up, and we measured each one directly. First, our \textbf{RQ1} and \cond{M3} prompts asked for \emph{``zero numbers/digits''}. As a result, 72.49\% of \textbf{RQ1}/\textbf{RQ2} human texts contain digits (76.11\% in \textbf{RQ1}, 70.00\% in \textbf{RQ2}) compared with 0.18\% of AI texts, so a zero-training rule counting digits, quotes/colons, and 3-paragraph layout hits 0.9455 AUROC (0.8621 from digit count alone). Second, generated bilingual essays mix slightly harder than archival ones (\cond{M1} English STEM share 17.49\% vs.\ 15.92\%; \cond{M2} CMI~\citep{gamback2016comparing} 0.377 vs.\ 0.301). Third, \texttt{FineWeb} and \texttt{FineWeb2} overlap vendor FP suites and open LLM pretraining data: on \cond{Cell~1} Latin (\texttt{en, es, fr}), zero-shot \cond{Qwen3-4B} gives \emph{lower} mean NLL to pre-2022 humans than to 2026 AI ($2.557$ vs.\ $2.724$~nats, $-\text{mean\_NLL}$ AUROC $0.4392$). To be sure the digit gap did not drive our results, we ran a \textbf{zero-digit human subset check} ($n = 172$ \textbf{RQ1} and $n = 315$ \textbf{RQ2} human texts with zero Unicode digits). \cond{Pangram~4.2} stays at 0.00\% FPR ($0/172$ and $0/315$; AUROC $0.9977$ and $0.9981$), \cond{DetectRL-X} $S{=}512$ AUROC barely moves ($0.9366$ to $0.9296$ in \textbf{RQ1}; $0.8509$ to $0.8309$ in \textbf{RQ2}), and \cond{Sapling}'s \textbf{RQ1} human FPR climbs from 8.75\% to 15.12\% ($26/172$). Even better, \textbf{RQ3}'s 1,290 paired triads share the exact same parent hosts and match on digits (80.50\% on 0\% hosts, 75.92\% on 30\% splices, 80.50\% on $<20\%$ polishes).
+
+\paragraph{Four experiments and three-tier detector panel.}
+\begin{enumerate}[leftmargin=1.4em,itemsep=1.5pt,topsep=2pt]
+\item \emph{Pre-Study (240 docs) and Experiment~1 (\textbf{RQ1}, 2,480 docs):} A disjoint 240-document pre-study first verified Spanish control separation against 15 offline pre-2021 Spanish human texts (8 BBC Mundo \texttt{XL-Sum} + 7 \texttt{FineWeb2}, \cond{DetectRL-X} $\text{AUROC} = 1.0000$; Appendix~\ref{app:rq1_full}). \textbf{RQ1} crosses official 24-language support with script family across 12 languages (\cond{Cell~1} Supported Latin: \texttt{en, es, fr}, $40\text{H}{+}120\text{AI}$ each; \cond{Cell~2} Supported Non-Latin: \texttt{hi, ar, ur}, $50\text{H}{+}120\text{AI}$ each, where live Pangram fertility measured 1.783 tok/w below our planned 2.8 to 5.5 expectation; \cond{Cell~3} Unsupported Latin: \texttt{id, sw, fil}, $50\text{H}{+}120\text{AI}$ each, 2.102 tok/w; \cond{Cell~4} Unsupported High-Fertility Non-Latin: \texttt{bn, ta, te}, $50\text{H}{+}120\text{AI}$ each, 3.355 tok/w), plus supported omitted-FNR \cond{Greek} (\texttt{ell\_Grek}, $50\text{H}{+}120\text{AI}$) and digraphic \cond{Serbian} (\texttt{srp\_Cyrl} and \texttt{srp\_Latn}, $50\text{H}{+}100\text{AI}$ each).
+\item \emph{Experiment~2 (\textbf{RQ2}, 2,100 new docs + \cond{M0} baselines):} Restricts \cond{M1} (12\% to 25\% English STEM nouns in native grammar; $80\text{H}{+}80\text{AI} \times 4 = 640$) and \cond{M2} (intra-sentential code-switching, $\text{CMI} \ge 0.20$; $100\text{H}{+}100\text{AI} \times 4 = 800$) to four officially supported pairs (\texttt{es-en, hi-en, ar-en, ur-en}) matched via \cond{BGE-M3} cosine $\ge 0.75$~\citep{chen2024bgem3}. Reflecting natural web orthography, \cond{M2} \texttt{es-en} (Latin) and \texttt{ar-en} ($195/200$ Arabic+Latin dual-script [$99\text{H}{+}96\text{AI}$], $5/200$ Latin-only [$1\text{H}{+}4\text{AI}$]) use supported scripts, whereas \cond{M2} \texttt{hi-en} ($198/200$ pure Latin) and \texttt{ur-en} ($198/200$ pure Latin) use standard Romanized Hinglish and Roman Urdu-English. \cond{M3 Primary} tests pure plain-ASCII Romanization in \texttt{hin\_Latn, urd\_Latn, ben\_Latn} ($100\text{H}{+}100\text{AI} \times 3 = 600$), keeping \texttt{arb\_Latn} ($30\text{H}{+}30\text{AI} = 60$) unpooled as an exploratory slice.
+\item \emph{Experiment~3 (\textbf{RQ3}, 1,290 paired triad docs across 5 non-English strata):} Across \cond{Spanish}, \cond{Hindi}, \cond{Urdu}, \cond{Arabic}, and \cond{Bengali} (0 English rows), 80 parent hosts per language are scored as (i) \textbf{0\% unedited hosts} ($n = 400$), (ii) \textbf{30\% interior AI paragraph splices} ($400$ native + $90$ STEM splices in \texttt{es, hi, ar} = $490$, mean true AI share $29.44\%$ to $30.64\%$), and (iii) \textbf{$<20\%$-edit grammar polishes} ($n = 400$, $3.50\%$ to $3.90\%$ mean character Levenshtein, $386/400$ editing all paragraphs and $14/400$ keeping 1 to 2 paragraphs verbatim under the 385-word cap). False-positive claims apply strictly to 0\% hosts; splices are evaluated on AI-share error and $\ge 20\%$-cutoff crossings, and $<20\%$ polishes test low-edit stability versus strict full-\texttt{AI} escalation.
+\item \emph{Three-Tier Detector Panel (\textbf{RQ4}):} \textbf{Tier~A (Commercial)} scores all 5,870 main docs on \cond{Pangram~4.2} (plus 120 interleaved check-text calls across 12 fixed human anchors confirming \texttt{version == "4.2"} on 100\% of calls, \texttt{fraction\_ai = 0.0}, 0 verdict flips, and $0.000000$ drift) and unpinned \cond{Sapling} (omitting \texttt{version} and \texttt{create\_report} with \texttt{zero\_retention: true, sent\_scores: true}); \cond{AI or Not} scored the 240-doc pre-study before returning \texttt{HTTP 402} on the main probe. \textbf{Tier~B (Multilingual Open)} scores all 5,870 docs on \path{WUJUNCHAO/DetectRL-X-XLM-RoBERTa-Detector-All} ($S \in \{128, 256, 512\}$) and an evenly strided 1,440-doc core ($20\text{H}{+}20\text{AI}$ per partition) on \path{Qwen/Qwen3-4B-Instruct-2507} across $S \in \{128, 256, 512, 1024\}$ using unflipped \citet{bao2024fast} \cond{Fast-DetectGPT} conditional probability curvature ($+d$), plain negative token NLL ($-\text{mean\_NLL}$), and a single-model position-weighted NLL and step-jump probe $-(0.65\,\overline{\text{NLL}}_{\text{pos}} + 0.35\,\overline{|\Delta\text{NLL}|})$ alongside word-initial-controlled switch-point NLL alignment across all 320 strided \cond{M1}/\cond{M2} passages. \textbf{Tier~C (Transfer Probes)} scores all 5,870 docs on English-trained \cond{EditLens} (\path{ml-resources/editlens_roberta-large}) and \cond{ModernBERT-RAID} (\path{GeorgeDrayson/modernbert-ai-detection-raid-mage}), replacing uncached 14.5~GB \cond{GigaCheck-Multi} on our 16-thread CPU host. Rank tests clamp scores below $10^{-4}$ to $0$ (Appendix~\ref{app:generators}).
+\end{enumerate}
+
+\section{Empirical Results}
+\label{sec:results}
+
+\subsection{RQ1: Cross-Lingual Transfer, Generator Modulation, and Script Routing}
+\label{sec:rq1}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.95cm,y=1cm,font=\scriptsize]
+  \node[anchor=west,font=\footnotesize\bfseries] at (0.0,4.25) {(a) Discrete RQ1 slices: Pangram fertility vs.\ FNR};
+
+  % Axes: X = 0.70 + 2.0*(tpw - 1.0) for tpw in [1.0, 4.0] -> [0.70, 6.70]
+  %       Y = 0.55 + 0.055*pct for pct in [0, 60] -> [0.55, 3.85]
+  \draw[->,thick,black!80] (0.70,0.55) -- (6.85,0.55);
+  \draw[->,thick,black!80] (0.70,0.55) -- (0.70,3.90);
+  \node[anchor=north,black!85] at (3.70,0.12) {Measured Pangram 4.2 tokens per whitespace word};
+  \node[rotate=90,anchor=south,black!85] at (0.18,2.20) {AI miss rate (\%)};
+
+  \foreach \p/\yl in {0/0.55, 20/1.65, 40/2.75, 60/3.85} {
+    \draw[black!12] (0.70,\yl) -- (6.70,\yl);
+    \draw[black!70] (0.63,\yl) -- (0.70,\yl) node[left=2pt] {\p};
+  }
+  \foreach \t/\xl in {1.0/0.70, 1.5/1.70, 2.0/2.70, 2.5/3.70, 3.0/4.70, 3.5/5.70, 4.0/6.70} {
+    \draw[black!70] (\xl,0.48) -- (\xl,0.55) node[below=2pt] {\t};
+  }
+
+  % Shaded unpopulated fertility gap (2.723 -> 4.146 to 3.606 -> 5.912)
+  \fill[black!5] (4.18,0.57) rectangle (5.86,3.78);
+  \node[black!60,align=center] at (5.02,2.85) {Unpopulated\\gap ($2.72$-$3.61$)};
+
+  % Discrete scatter points ONLY (no piecewise connecting lines implying continuous dose!)
+  \foreach \xp in {1.142,1.504,1.514,2.128,2.172,2.444,2.498,2.732,2.796,3.070,3.532,3.696,4.146} {
+    \fill[blue!75!black] (\xp,0.55) circle[radius=1.8pt];
+  }
+
+  % Tamil (3.606 -> X=5.912): Strict FNR = 20.0% (Y=1.650), Full-Human FNR = 2.50% (Y=0.688)
+  \fill[blue!75!black] (5.912,1.650) circle[radius=2.2pt];
+  \draw[orange!85!black,very thick,fill=white] (5.912,0.688) circle[radius=2.0pt];
+
+  % Telugu (3.744 -> X=6.188): Strict FNR = 46.67% (Y=3.117), Full-Human FNR = 13.33% (Y=1.283)
+  \fill[blue!75!black] (6.188,3.117) circle[radius=2.2pt];
+  \draw[orange!85!black,very thick,fill=white] (6.188,1.283) circle[radius=2.0pt];
+
+  % 3-tier staggered non-overlapping discrete point labels
+  \node[anchor=south,black!80] at (1.12,0.68) {\texttt{en}};
+  \node[anchor=south,black!80] at (1.56,1.06) {\texttt{es,fr}};
+  \draw[black!40,thin] (1.51,1.04) -- (1.51,0.62);
+  \node[anchor=south,black!80] at (2.36,1.46) {\texttt{ur,ar,id,hi}};
+  \draw[black!40,thin] (2.36,1.44) -- (2.36,0.62);
+  \node[anchor=south,black!80] at (2.96,0.68) {\texttt{fil,sr}};
+  \node[anchor=south,black!80] at (3.61,1.06) {\texttt{sw,el}};
+  \draw[black!40,thin] (3.61,1.04) -- (3.61,0.62);
+  \node[anchor=south,black!85] at (4.05,1.46) {\texttt{bn} (0\%)};
+  \draw[black!45,thin] (4.10,1.44) -- (4.146,0.62);
+
+  \node[blue!75!black,anchor=south] at (5.84,1.74) {\textbf{\texttt{ta} 20.0\%}};
+  \node[orange!85!black,anchor=west] at (5.99,0.74) {\texttt{ta} 2.5\%};
+  \node[blue!75!black,anchor=south] at (6.16,3.18) {\textbf{\texttt{te} 46.7\%}};
+  \node[orange!85!black,anchor=west] at (6.26,1.30) {\texttt{te} 13.3\%};
+
+  % Legend Panel A
+  \fill[blue!75!black] (0.95,3.58) circle[radius=2.1pt];
+  \node[anchor=west] at (1.10,3.58) {Strict-AI FNR (not \texttt{AI})};
+  \draw[orange!85!black,very thick,fill=white] (0.95,3.22) circle[radius=2.0pt];
+  \node[anchor=west] at (1.10,3.22) {Full-Human FNR (\texttt{Human})};
+
+  % ================ PANEL B: Dravidian Generator Modulation & Serbian Exploratory FPR ================
+  \node[anchor=west,font=\footnotesize\bfseries] at (7.55,4.25) {(b) Generator modulation \& Serbian script check};
+
+  % Axes: X in [8.05, 13.95], Y = 0.55 + 0.045*pct for pct in [0, 70] -> [0.55, 3.70]
+  \draw[->,thick,black!80] (8.05,0.55) -- (13.95,0.55);
+  \draw[->,thick,black!80] (8.05,0.55) -- (8.05,3.90);
+  \foreach \p/\yl in {0/0.55, 20/1.45, 40/2.35, 60/3.25} {
+    \draw[black!12] (8.05,\yl) -- (13.85,\yl);
+    \draw[black!70] (7.98,\yl) -- (8.05,\yl) node[left=2pt] {\p};
+  }
+
+  % Group 1: Tamil Strict FNR by Generator (0.48 center-to-center spacing)
+  \fill[blue!80!black] (8.22,0.55) rectangle (8.58,2.157);
+  \fill[blue!48] (8.70,0.55) rectangle (9.06,1.425);
+  \fill[cyan!55!blue!35,draw=blue!70!black] (9.18,0.55) rectangle (9.54,0.764);
+  \node[above=1pt,blue!80!black,font=\scriptsize\bfseries] at (8.40,2.157) {35.7};
+  \node[above=1pt,blue!70!black] at (8.88,1.425) {19.4};
+  \node[above=1pt,blue!75!black] at (9.36,0.764) {4.8};
+  \node[anchor=north,align=center] at (8.88,0.48) {PG Tamil\\Strict FNR};
+
+  % Group 2: Telugu Strict FNR by Generator (0.48 center-to-center spacing)
+  \fill[blue!80!black] (9.96,0.55) rectangle (10.32,3.443);
+  \fill[blue!48] (10.44,0.55) rectangle (10.80,2.300);
+  \fill[cyan!55!blue!35,draw=blue!70!black] (10.92,0.55) rectangle (11.28,2.157);
+  \node[above=1pt,blue!80!black,font=\scriptsize\bfseries] at (10.14,3.443) {64.3};
+  \node[above=1pt,blue!70!black] at (10.62,2.300) {38.9};
+  \node[above=1pt,blue!75!black] at (11.12,2.157) {35.7};
+  \node[anchor=north,align=center] at (10.62,0.48) {PG Telugu\\Strict FNR};
+
+  % Group 3: Sapling Serbian Human FPR (exploratory, unpaired n=50/script): Latn 14.0% (1.180), Cyrl 26.0% (1.720)
+  \fill[teal!35,draw=teal!75!black,thick] (12.06,0.55) rectangle (12.58,1.180);
+  \node[above=1pt,teal!75!black] at (12.32,1.180) {14.0\%};
+  \fill[teal!75!black,draw=teal!90!black,thick] (12.68,0.55) rectangle (13.20,1.720);
+  \node[above=1pt,teal!85!black,font=\scriptsize\bfseries] at (12.94,1.720) {26.0\%};
+  \draw[black!55] (12.32,2.10) -- (12.32,2.18) -- (12.94,2.18) -- (12.94,2.10);
+  \node[above=1pt,black!75] at (12.63,2.18) {$p{=}0.21$ (n.s.)};
+  \node[anchor=north,align=center] at (12.63,0.48) {SP \texttt{sr} FPR\\Latn / Cyrl};
+
+  % Clear Panel B Legend for the 3 generator bars
+  \fill[blue!80!black] (11.55,3.55) rectangle (11.78,3.71);
+  \node[anchor=west] at (11.83,3.63) {Sonnet-5-5};
+  \fill[blue!48] (11.55,3.21) rectangle (11.78,3.37);
+  \node[anchor=west] at (11.83,3.29) {Haiku-5-5};
+  \fill[cyan!55!blue!35,draw=blue!70!black] (11.55,2.87) rectangle (11.78,3.03);
+  \node[anchor=west] at (11.83,2.95) {GPT-6-Luna};
+\end{tikzpicture}
+\caption{Empirical \textbf{RQ1} results across 2,480 documents (15 discrete partitions). \textbf{(a)} \cond{Pangram~4.2} records 0.00\% strict-AI FNR across all 13 partitions from 1.221 to 2.723 tokens/word; across the unpopulated 2.72 to 3.61 gap, unsupported Tamil skips to 20.00\% strict / 2.50\% full-\texttt{Human} FNR and Telugu to 46.67\% strict / 13.33\% full-\texttt{Human} FNR (within-language fertility does not predict misses, $p \ge 0.48$). \textbf{(b)} Generator model strongly modulates Dravidian strict misses ($p = 0.0007$ in Tamil, $p = 0.016$ in Telugu), while \cond{Sapling}'s unpaired Serbian human FPR shift (14.00\% Latin vs.\ 26.00\% Cyrillic, $n = 50$ each) is exploratory ($p = 0.21$).}
+\label{fig:rq1_empirical}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Experiment~1 (\textbf{RQ1}, 2,480 documents at 240 to 285 words): Official 24-language support, live \cond{Pangram~4.2} token fertility, omitted-FNR Greek, and digraphic Serbian. Commercial FNR cells list \emph{Strict / Full-Human} miss rates (\%); \emph{SP AUC} is \cond{Sapling}'s continuous score AUROC, and \emph{FastD} is unflipped \cond{Qwen3-4B} \cond{Fast-DetectGPT} curvature ($n = 20{+}20$ per slice). Contrasts: C3 minus C1 is $+0.00$~pp on Pangram ($p_{\text{TOST}} < 0.0001$) vs.\ $+36.67$~pp on Sapling ($p_{\text{Holm}} < 0.0001$); C4 minus C3 is $+22.22$~pp on Pangram (cluster 95\% CI $[8.05, 37.78]$, i.i.d.\ $[17.78, 26.67]$, $p_{\text{Holm}} < 0.0001$).}
+\label{tab:rq1_factorial}
+\footnotesize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+& \textbf{Tok/W} & \multicolumn{2}{c}{\textbf{Pangram 4.2 (\%)}} & \multicolumn{3}{c}{\textbf{Sapling Unpinned}} & \multicolumn{2}{c}{\textbf{Tier B AUROC}} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}\cmidrule(lr){8-9}
+\textbf{Stratum ($N_{\text{H}} / N_{\text{AI}}$)} & \textbf{(W/512)} & \textbf{FPR} & \textbf{FNR (S / A)} & \textbf{FPR} & \textbf{FNR (S / A)} & \textbf{SP AUC} & \textbf{DetRL} & \textbf{FastD} \\
+\midrule
+C1 Sup.\ Latin (\texttt{en,es,fr}; $120/360$) & 1.344 (381) & 0.00 & 0.00 / 0.00 & 1.67 & 0.00 / 0.00 & 1.0000 & 0.9982 & 0.1961 \\
+C2 Sup.\ Non-Lat (\texttt{hi,ar,ur}; $150/360$) & 1.783 (287) & 0.00 & 0.00 / 0.00 & 0.00 & 0.00 / 0.00 & 1.0000 & 0.9879 & 0.4633 \\
+C3 Unsup.\ Latin (\texttt{id,sw,fil}; $150/360$) & 2.102 (244) & 0.00 & 0.00 / 0.00 & 14.00 & 36.67 / 0.83 & 0.9848 & 0.8702 & 0.4014 \\
+C4 Unsup.\ Non-Lat (\texttt{bn,ta,te}; $150/360$) & 3.355 (153) & 0.00 & 22.22 / 5.28 & 12.67 & 100.0 / 86.67 & 0.7044 & 0.9370 & 0.6158 \\
+P1A Greek (\texttt{ell\_Grek}; $50/120$) & 2.498 (205) & 0.00 & 0.00 / 0.00 & 2.00 & 0.00 / 0.00 & 1.0000 & 0.9962 & 0.6375 \\
+P1B Serbian (\texttt{srp\_Cyrl}; $50/100$) & 2.185 (234) & 0.00 & 0.00 / 0.00 & 26.00 & 71.00 / 5.00 & 0.9314 & 0.9811 & 0.5025 \\
+P1B Serbian (\texttt{srp\_Latn}; $50/100$) & 2.048 (250) & 0.00 & 0.00 / 0.00 & 14.00 & 66.00 / 2.00 & 0.9536 & 0.9746 & 0.4175 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:rq1_factorial} and Figure~\ref{fig:rq1_empirical} test cross-lingual transfer across 2,480 binary documents. Across all 720 unedited archival pre-2022 human passages in \textbf{RQ1}, \cond{Pangram~4.2} records 0 false positives (0.00\% FPR). That precision does not come from blanket abstention. On unsupported Latin scripts (\cond{Cell~3}: Indonesian, Swahili, Filipino; 2.102 tokens/word), \cond{Pangram~4.2} misses 0 of 360 native 2026 AI passages ($+0.00$~pp vs.\ \cond{Cell~1}, $\pm 5$~pp TOST $p < 0.0001$). Equivalence within $\pm 5$~pp also holds on supported non-Latin scripts (\cond{Cell~2}: Hindi, Arabic, Urdu; 1.783 tokens/word, 0/360 misses), supported non-Latin \cond{Greek} where \citet{glickenhaus2026pangram} omitted FNR (0/120 misses at 2.498 tokens/word), both scripts of digraphic \cond{Serbian} (0/100 Cyrillic, 0/100 Latin, $p_{\text{TOST}} < 0.0001$), and unsupported \cond{Bengali} (0/120 misses at 2.723 tokens/word, descriptive point estimate without a separate single-language TOST).
+
+\paragraph{Dravidian recall gaps: within-language fertility null, generator modulation, and post-merge spans.}
+\cond{Pangram~4.2}'s pure-AI recall drops selectively in unsupported Dravidian scripts inside \cond{Cell~4} ($+22.22$~pp pooled strict FNR, language-generator cluster 95\% CI $[8.05, 37.78]$, $p_{\text{Holm}} < 0.0001$; $+5.28$~pp full-\texttt{Human} FNR, $p_{\text{Holm}} = 0.00004$). Specifically, \cond{Tamil} ($\phi = 3.606$ tokens/word; mean $929.7$ tokens) reaches 20.00\% strict FNR and 2.50\% full-\texttt{Human} FNR, while \cond{Telugu} ($\phi = 3.744$ tokens/word; mean $952.1$ tokens) reaches 46.67\% strict FNR and 13.33\% full-\texttt{Human} FNR (Figure~\ref{fig:rq1_empirical}a).
+
+Careful inspection of the saved JSON metadata does not support a simple within-language fertility-cliff story and clarifies how \texttt{answer.windows} behaves. First, within Tamil ($3.603$ tokens/word on strict misses vs.\ $3.606$ on caught docs, Mann-Whitney $p = 0.99$) and within Telugu ($3.696$ vs.\ $3.714$, $p = 0.48$), document-level token fertility does not predict misses, and only two tested languages sit above $3.5$ across an unpopulated $2.723$ to $3.606$ interval. Second, \texttt{len(answer.windows)} measures post-merge output heterogeneity rather than internal 512-token passes: all 120 Bengali AI essays ($622$ to $819$ tokens) and all 141 single-span Tamil and Telugu AI essays ($812$ to $1{,}069$ tokens) already exceed 512 tokens, 61 of the 72 multi-span \cond{Cell~4} strict misses are \texttt{Mixed} verdicts (which require $\ge 2$ spans by definition; in Telugu alone, multi-span strict FNR is 76.19\% [$48/63$] vs.\ 14.04\% [$8/57$] on single-span essays), and 100.00\% ($1{,}451/1{,}451$) of \cond{Pangram~4.2}'s internal span breaks across all 5,870 documents land after ASCII \texttt{.}, \texttt{?}, or \texttt{!} (only 15.84\% of multi-span \textbf{RQ1} AI first spans end within 32 tokens of 512). Modern Tamil and Telugu end sentences with ASCII periods while Bengali uses danda (\texttt{U+0964}), and the Tamil and Telugu misses are the documents that split into \texttt{Mixed} multi-span outputs. Third, generator model strongly modulates Dravidian misses (Figure~\ref{fig:rq1_empirical}b): \texttt{claude-sonnet-5-5} misses 35.71\% ($15/42$) in Tamil and 64.29\% ($27/42$) in Telugu versus 4.76\% ($2/42$, Fisher $p = 0.0007$) and 35.71\% ($15/42$, $p = 0.016$) on \texttt{gpt-6-luna} (19.44\% and 38.89\% on \texttt{claude-haiku-5-5}). Separately, \cond{Pangram~4.2}'s internal \texttt{word\_count} splits combining Indic vowel signs ($3.61\times$ in Tamil, $3.08\times$ in Telugu, $2.46\times$ in Bengali, $1.81\times$ in Hindi; $3.05\times$ unweighted \cond{Cell~4} mean), though credit billing remains unaffected at 3 flat credits across all 2,480 \textbf{RQ1} calls.
+
+\paragraph{Sapling \texttt{1.3.11} English fallback, continuous AUROC, and exploratory Serbian script check.}
+Unpinned \cond{Sapling} routes 100\% of monolingual \texttt{es, fr, hi, ar, ur}, and \texttt{el} calls to \texttt{ml20261222} (0.00\% AI FNR, 1.0000 AUROC). On English, 159 of 160 passages route to \texttt{version: "1.3.11"} with \texttt{language: "en", language\_supported: true}, identifying \texttt{1.3.11} as \cond{Sapling}'s live default English scorer (diverging from \path{/api/v1/aidetect/models}, which lists \texttt{20261210}). When unsupported languages fall back to \texttt{1.3.11}, comparing default verdict FNR against continuous \emph{SP AUC} separates threshold miscalibration from representation loss: \cond{Cell~3} Latin (\texttt{SP AUC} $0.9848$) and \cond{Telugu} (\texttt{SP AUC} $0.9535$ despite 100.00\% strict / 92.50\% \texttt{human} verdict FNR) retain strong continuous ranking under an uncalibrated cutoff, whereas native \cond{Bengali} (\texttt{SP AUC} $0.6793$, 36.00\% human FPR) and \cond{Tamil} (\texttt{SP AUC} $0.8230$, 100.00\% \texttt{human} FNR) suffer genuine ranking degradation. On unpaired archival \cond{Serbian} stories (25 BBC + 25 \texttt{FineWeb2} per script), \cond{Sapling} omits the \texttt{language} and \texttt{language\_supported} fields on 150/150 \texttt{srp\_Latn} docs (14.00\% human FPR [$7/50$], 0.9536 AUROC) versus returning \texttt{language\_supported: false} on 150/150 \texttt{srp\_Cyrl} docs (26.00\% human FPR [$13/50$], 0.9314 AUROC); at $n = 50$ humans per script, that $+12.00$~pp FPR gap is exploratory and non-significant (two-sided Fisher $p = 0.21$).
+
+\subsection{RQ2: Supported-Script vs.\ Romanized Mixing and Fallback Thresholds}
+\label{sec:rq2}
+
+\begin{table}[t]
+\centering
+\caption{Experiment~2 (\textbf{RQ2}, 2,100 new documents plus \cond{M0} baselines, 240 to 285 words). \emph{Omit / 1.3.11} lists the percentage of \cond{Sapling} responses omitting both \texttt{language} and \texttt{language\_supported} from the JSON payload alongside the percentage routed to \texttt{1.3.11}; \emph{SP AUC}, \emph{DetRL}, and \emph{EditL} are pooled document-level AUROCs within each row.}
+\label{tab:rq2_bilingual}
+\footnotesize
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+& \multicolumn{2}{c}{\textbf{Pangram 4.2 (\%)}} & \textbf{Sapling (\%)} & \multicolumn{3}{c}{\textbf{Sapling Unpinned}} & \multicolumn{2}{c}{\textbf{Open AUROC}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){5-7}\cmidrule(lr){8-9}
+\textbf{Regime ($N_{\text{H}} / N_{\text{AI}}$)} & \textbf{FPR} & \textbf{FNR (S / A)} & \textbf{Omit / 1.3.11} & \textbf{FPR} & \textbf{FNR (S / A)} & \textbf{SP AUC} & \textbf{DetRL} & \textbf{EditL} \\
+\midrule
+\cond{M0} Sup.-4 (\texttt{es,hi,ar,ur}; $190/480$) & 0.00 & 0.00 / 0.00 & 0.0 / 0.0 & 0.53 & 0.00 / 0.00 & 1.0000 & 0.9919 & 0.6457 \\
+\cond{M0} S.-Asian-3 (\texttt{hi,ur,bn}; $150/360$) & 0.00 & 0.00 / 0.00 & 0.0 / 33.3 & 12.00 & 33.33 / 22.50 & 0.9644 & 0.9260 & 0.6118 \\
+\cond{M1} STEM Borrow ($320/320$) & 0.00 & 0.00 / 0.00 & 1.6 / 1.6 & 0.31 & 0.00 / 0.00 & 1.0000 & 0.9842 & 0.8970 \\
+\cond{M2} Code-Switch All ($400/400$) & 0.00 & 0.00 / 0.00 & 85.0 / 85.4 & 2.25 & 2.25 / 0.00 & 1.0000 & 0.9544 & 0.9869 \\
+\hspace{0.35em}\emph{Sup.-Script (\texttt{es-en,ar-en}; $200/200$)} & 0.00 & 0.00 / 0.00 & 70.5 / 70.8 & 4.00 & 2.00 / 0.00 & 1.0000 & 0.9748 & 0.9854 \\
+\hspace{0.35em}\emph{Romanized (\texttt{hi-en,ur-en}; $200/200$)} & 0.00 & 0.00 / 0.00 & 99.5 / 100.0 & 0.50 & 2.50 / 0.00 & 1.0000 & 0.9275 & 0.9989 \\
+\cond{M3} Primary Roman.\ ($300/300$) & 0.00 & 5.00 / 4.33 & 100.0 / 100.0 & 0.00 & 97.33 / 67.67 & 0.9645 & 0.5959 & 0.8267 \\
+\midrule
+\cond{M3} Expl.\ \texttt{arb\_Latn} ($30/30$, unpooled) & 0.00 & 0.00 / 0.00 & 100.0 / 100.0 & 0.00 & 100.0 / 20.00 & 0.9856 & 0.6389 & 0.9839 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:rq2_bilingual} evaluates bilingual lexical borrowing, intra-sentential code-switching, and South Asian Romanization. Across all 1,050 unedited archival pre-2022 human passages in \textbf{RQ2} (including 150 \texttt{Google Dakshina} Wikipedia texts and 150 pre-2022 \texttt{FineWeb2} Romanized texts in \cond{M3 Primary}), \cond{Pangram~4.2} records 0.00\% human FPR and 0.00\% strict-AI FNR across both \cond{M1} STEM borrowing ($0/320$, $p_{\text{TOST}} < 0.0001$) and \cond{M2} code-switching ($0/400$, $p_{\text{TOST}} < 0.0001$). By contrast, in our 240-document feasibility pre-study, commercial \cond{AI or Not} misflagged 10 of 10 (100.00\%) archival human Spanglish essays as AI (28.00\% overall pre-study human FPR; Appendix~\ref{app:rq1_full}). On \cond{M3 Primary} Romanized prose, \cond{Pangram~4.2} shows a selective $+5.00$~pp strict-AI miss rate ($15/300$, $p_{\text{Holm}} = 4.8 \times 10^{-5}$; 4.33\% full-\texttt{Human} FNR), concentrated in Romanized Bengali (\texttt{ben\_Latn}: 14.00\% strict / 12.00\% full-\texttt{Human} FNR vs.\ 1.00\% in \texttt{hin\_Latn} and 0.00\% in \texttt{urd\_Latn}).
+
+\paragraph{Disaggregating Sapling's omitted support fields and Romanized threshold collapse.}
+When native function words dominate in \cond{M1}, \cond{Sapling} dispatches 98.44\% ($630/640$) of passages to \texttt{ml20261222} at 0.00\% FNR. Under mid-sentence code-switching (\cond{M2}), disaggregating by orthography isolates two distinct routing rates (Table~\ref{tab:rq2_bilingual}). Even on \textbf{supported-script code-switching} (\texttt{es-en} in Latin and \texttt{ar-en} in Arabic+Latin), \cond{Sapling} omits the \texttt{language} and \texttt{language\_supported} fields (with \texttt{low\_confidence: false}) on \textbf{70.50\%} ($282/400$: 76.00\% [$152/200$] on \texttt{es-en} and 65.00\% [$130/200$] on \texttt{ar-en}, or 70.38\% [$278/395$] excluding 5 Latin-only \texttt{ar-en} rows) and falls back to \texttt{1.3.11} on 70.75\%. On \textbf{Romanized South Asian code-switching} (\texttt{hi-en} and \texttt{ur-en}, where 396/400 texts use pure Latin Hinglish and Roman Urdu-English orthography), field omission reaches \textbf{99.50\%} ($398/400$; 100.00\% routed to \texttt{1.3.11}), averaging 85.00\% ($680/800$) across \cond{M2} and 31.40\% ($1{,}843/5{,}870$, with zero explicit JSON \texttt{null} values) globally. Because \cond{M2} essays contain roughly 50\% English clauses, English scorer \texttt{1.3.11} still reaches 1.0000 AUROC and 2.25\% strict FNR (5.00\% Spanglish human FPR).
+
+Once English clauses disappear in pure South Asian Romanization (\cond{M3 Primary}), \cond{Sapling} omits both language-support fields and routes 100.00\% ($600/600$) to \texttt{1.3.11}, missing \textbf{97.33\%} ($292/300$) of AI under strict verdicts ($+64.00$~pp strict-FNR jump over \cond{M0} South-Asian-3's 33.33\%, $p_{\text{Holm}} < 0.0001$) and \textbf{67.67\%} as wholly \texttt{human} (Figure~\ref{fig:rq2_rq3_empirical}a). Yet \cond{Sapling}'s continuous score still achieves \textbf{0.9645 AUROC} across \cond{M3 Primary} ($0.9810$ \texttt{hin\_Latn}, $0.9454$ \texttt{urd\_Latn}, $0.9716$ \texttt{ben\_Latn}, and $0.9856$ on \texttt{arb\_Latn}; Appendix~\ref{app:rq2_rq3_full}), showing that its 97.33\% Romanized miss rate stems from uncalibrated default verdict thresholds under \texttt{1.3.11} fallback rather than an inability to rank Latin-script AI text. By contrast, supervised open \cond{DetectRL-X} drops from 0.9919 AUROC (\cond{M0}) to near-chance 0.5959 on \cond{M3 Primary}, whereas English byte-BPE \cond{EditLens} jumps from 0.6118 on native South Asian scripts to 0.9869 on \cond{M2} and 0.8267 on \cond{M3 Primary}.
+
+\subsection{RQ3: Unconfounded Paired Triads and the Within-\texttt{FineWeb2} Danda Control}
+\label{sec:rq3}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.95cm,y=1cm,font=\scriptsize]
+  % ================ PANEL A: Cross-Regime Strict-AI Miss Rate (FNR %) ================
+  \node[anchor=west,font=\footnotesize\bfseries] at (0.0,4.42) {(a) Binary strict-AI miss rate (FNR \%) across regimes};
+
+  \draw[->,thick,black!80] (0.70,0.55) -- (6.80,0.55);
+  \draw[->,thick,black!80] (0.70,0.55) -- (0.70,4.02);
+  \node[rotate=90,anchor=south,black!85] at (0.18,2.20) {Strict-AI miss rate (\%)};
+
+  \foreach \p/\yl in {0/0.55, 25/1.35, 50/2.15, 75/2.95, 100/3.75} {
+    \draw[black!12] (0.70,\yl) -- (6.70,\yl);
+    \draw[black!70] (0.63,\yl) -- (0.70,\yl) node[left=2pt] {\p};
+  }
+
+  % C1
+  \fill[blue!75!black] (0.88,0.55) rectangle (1.14,0.58);
+  \fill[red!70!black] (1.17,0.55) rectangle (1.43,0.58);
+  \fill[black!45] (1.46,0.55) rectangle (1.72,0.772);
+  \node[anchor=north] at (1.30,0.48) {C1 Lat};
+
+  % C3
+  \fill[blue!75!black] (2.08,0.55) rectangle (2.34,0.58);
+  \fill[red!70!black] (2.37,0.55) rectangle (2.63,1.723);
+  \fill[black!45] (2.66,0.55) rectangle (2.92,2.212);
+  \node[above=1pt,red!75!black] at (2.48,1.723) {36.7};
+  \node[anchor=north] at (2.50,0.48) {C3 Unsup};
+
+  % C4 (nudged 22.2 left to x=3.29 so zero touch with 100 bar at 3.57..3.83!)
+  \fill[blue!75!black] (3.25,0.55) rectangle (3.51,1.261);
+  \fill[red!70!black] (3.57,0.55) rectangle (3.83,3.750);
+  \fill[black!45] (3.89,0.55) rectangle (4.15,3.492);
+  \node[above=1pt,blue!75!black,font=\scriptsize\bfseries] at (3.27,1.261) {22.2};
+  \node[above=1pt,red!75!black] at (3.70,3.750) {100};
+  \node[anchor=north] at (3.70,0.48) {C4 Indic};
+
+  % M2
+  \fill[blue!75!black] (4.48,0.55) rectangle (4.74,0.58);
+  \fill[red!70!black] (4.77,0.55) rectangle (5.03,0.622);
+  \fill[black!45] (5.06,0.55) rectangle (5.32,2.246);
+  \node[above=1pt,black!75] at (5.19,2.246) {53.0};
+  \node[anchor=north] at (4.90,0.48) {M2 CS};
+
+  % M3 Primary
+  \fill[blue!75!black] (5.68,0.55) rectangle (5.94,0.710);
+  \fill[red!70!black] (5.97,0.55) rectangle (6.23,3.665);
+  \fill[black!45] (6.26,0.55) rectangle (6.52,3.750);
+  \node[above=1pt,blue!75!black] at (5.76,0.710) {5.0};
+  \node[above=1pt,red!75!black,font=\scriptsize\bfseries] at (6.06,3.665) {97.3};
+  \node[anchor=north] at (6.10,0.48) {M3 Rom};
+
+  % Legend Panel A
+  \fill[blue!75!black] (0.85,3.50) rectangle (1.10,3.68);
+  \node[anchor=west] at (1.15,3.59) {Pangram 4.2};
+  \fill[red!70!black] (0.85,3.16) rectangle (1.10,3.34);
+  \node[anchor=west] at (1.15,3.25) {Sapling (@default)};
+  \fill[black!45] (0.85,2.82) rectangle (1.10,3.00);
+  \node[anchor=west] at (1.15,2.91) {DetectRL-X (@0.5)};
+
+  % ================ PANEL B: RQ3 30% AI Splice Reported AI Share ================
+  \node[anchor=west,font=\footnotesize\bfseries] at (7.35,4.42) {(b) RQ3 30\%-splice mean reported AI share (\%)};
+
+  \draw[->,thick,black!80] (8.00,0.55) -- (13.85,0.55);
+  \draw[->,thick,black!80] (8.00,0.55) -- (8.00,4.02);
+  \foreach \p/\yl in {0/0.55, 10/1.464, 20/2.378, 30/3.292} {
+    \draw[black!12] (8.00,\yl) -- (13.75,\yl);
+    \draw[black!70] (7.93,\yl) -- (8.00,\yl) node[left=2pt] {\p};
+  }
+
+  % Panel B Legend (Pangram blue vs Sapling red) in clear top sky
+  \fill[blue!75!black] (8.18,3.68) rectangle (8.42,3.85);
+  \node[anchor=west] at (8.47,3.76) {Pangram 4.2};
+  \fill[red!65!black!85] (10.18,3.68) rectangle (10.42,3.85);
+  \node[anchor=west] at (10.47,3.76) {Sapling};
+
+  \draw[green!45!black,dashed,thick] (8.00,3.292) -- (13.75,3.292);
+  \node[green!40!black,anchor=south east] at (13.75,3.30) {True share ($\sim$30\%)};
+  \draw[black!55,dotted,thick] (8.00,2.378) -- (13.75,2.378);
+  \node[black!70,anchor=east] at (13.75,2.54) {20\% policy cutoff};
+
+  % Spanish
+  \fill[blue!75!black] (8.28,0.55) rectangle (8.58,3.192);
+  \fill[red!65!black!85] (8.62,0.55) rectangle (8.92,2.682);
+  \node[above=1pt,blue!75!black,font=\scriptsize\bfseries] at (8.43,3.192) {28.9};
+  \node[anchor=north,align=center] at (8.60,0.48) {\texttt{es}\\(\texttt{.})};
+
+  % Arabic
+  \fill[blue!75!black] (9.40,0.55) rectangle (9.70,3.200);
+  \fill[red!65!black!85] (9.74,0.55) rectangle (10.04,2.962);
+  \node[above=1pt,blue!75!black,font=\scriptsize\bfseries] at (9.55,3.200) {29.0};
+  \node[anchor=north,align=center] at (9.72,0.48) {\texttt{ar}\\(\texttt{.})};
+
+  % Hindi: PG 9.87 (1.452), SP 16.21 (2.032) + ASCII-. host mean 16.44% (2.053) vs pure-danda 0.0%
+  \fill[blue!75!black] (10.52,0.55) rectangle (10.82,1.452);
+  \fill[red!65!black!85] (10.86,0.55) rectangle (11.16,2.032);
+  \node[above=1pt,blue!75!black,font=\scriptsize\bfseries] at (10.64,1.452) {9.9};
+  \draw[blue!85!black,thick,fill=white] (10.67,2.053) circle[radius=2.0pt];
+  \node[blue!85!black,anchor=east] at (10.60,2.10) {\texttt{.} 16.4};
+  \node[anchor=north,align=center] at (10.84,0.48) {\texttt{hi}\\(\texttt{.}/danda)};
+
+  % Bengali
+  \fill[blue!75!black] (11.64,0.55) rectangle (11.94,0.58);
+  \fill[red!65!black!85] (11.98,0.55) rectangle (12.28,1.905);
+  \node[above=1pt,blue!75!black,font=\scriptsize\bfseries] at (11.79,0.58) {0.0};
+  \node[anchor=north,align=center] at (11.96,0.48) {\texttt{bn}\\(danda)};
+
+  % Urdu
+  \fill[blue!75!black] (12.76,0.55) rectangle (13.06,0.58);
+  \fill[red!65!black!85] (13.10,0.55) rectangle (13.40,1.935);
+  \node[above=1pt,blue!75!black,font=\scriptsize\bfseries] at (12.91,0.58) {0.0};
+  \node[anchor=north,align=center] at (13.08,0.48) {\texttt{ur}\\(\texttt{U+06D4})};
+\end{tikzpicture}
+\caption{Default-cutoff binary miss rates and unconfounded \textbf{RQ3} partial-splice recovery. \textbf{(a)} Strict-AI miss rates across \textbf{RQ1} and \textbf{RQ2} contrast \cond{Pangram~4.2}'s \cond{Cell~4} Dravidian gap (22.22\%) against \cond{Sapling}'s and \cond{DetectRL-X}'s uncalibrated cutoff losses on \cond{Cell~3}, \cond{Cell~4}, and \cond{M3}. \textbf{(b)} On paired 30\% interior AI splices ($n = 490$ on identical hosts), \cond{Pangram~4.2} (blue) recovers 28.91\% and 28.99\% AI share in ASCII-period Spanish and Arabic (vs.\ \cond{Sapling} in red), yet drops to 9.87\% in Hindi (16.44\% on multi-period ASCII-\texttt{.} hosts [open circle] vs.\ 0.00\% on danda-dominant hosts) and 0.00\% in Bengali and Urdu.}
+\label{fig:rq2_rq3_empirical}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Experiment~3 (\textbf{RQ3}, 1,290 paired 320 to 385-word triad documents across 5 non-English strata; 80 identical parent hosts per language, matching genre and digit presence). On 30\% splices, \texttt{Mixed} accurately indicates partial AI text whereas \texttt{Human} misses a 105-word AI paragraph; $<20\%$ grammar polishes evaluate low-edit stability and Holm-corrected escalation over 0\% hosts.}
+\label{tab:rq3_triads}
+\footnotesize
+\setlength{\tabcolsep}{3.1pt}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+& \multicolumn{2}{c}{\textbf{0\% Host FPR (\%)}} & \multicolumn{4}{c}{\textbf{30\% AI Splice ($\sim$105w in 350w)}} & \multicolumn{2}{c}{\textbf{$<20\%$ Polish (\%)}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-7}\cmidrule(lr){8-9}
+\textbf{Stratum} & \textbf{Pangram} & \textbf{Sapling} & \textbf{PG Share} & \textbf{PG Err} & \textbf{PG $\ge$20\%} & \textbf{SP $\ge$20\%} & \textbf{PG Any/Str} & \textbf{SP Mix/Str} \\
+\midrule
+Spanish ($n{=}270$) & 0.00 & 0.00 & 28.91\% & 3.42~pp & 92.73\% & 70.00\% & 0.00 / 0.00 & 0.00 / 0.00 \\
+Arabic ($n{=}270$) & 0.00 & 6.25 & 28.99\% & 2.03~pp & 94.55\% & 79.09\% & 0.00 / 0.00 & 15.00 / 2.50 \\
+Hindi ($n{=}270$) & 0.00 & 2.50 & 9.87\% & 23.68~pp & 27.27\% & 42.73\% & 0.00 / 0.00 & 8.75 / 2.50 \\
+Urdu ($n{=}240$) & 0.00 & 1.25 & 0.00\% & 30.64~pp & 0.00\% & 30.00\% & 0.00 / 0.00 & 11.25 / 11.25 \\
+Bengali ($n{=}240$) & 0.00 & 26.25 & 0.00\% & 29.44~pp & 0.00\% & 28.75\% & 0.00 / 0.00 & 30.00 / 0.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:rq3_triads} and Figure~\ref{fig:rq2_rq3_empirical}b report our paired non-English triad experiment ($1{,}290$ passages). On the 400 unedited 0\% parent hosts, \cond{Pangram~4.2} records 0.00\% non-human verdicts and 0.00\% $\ge 90\%$-confidence false window highlights in all five languages, whereas unpinned \cond{Sapling} flags 0.00\% in Spanish, 1.25\% in Urdu, 2.50\% in Hindi, 6.25\% in Arabic, and 26.25\% ($21/80$, under \texttt{1.3.11}) on archival Bengali hosts.
+
+\paragraph{South Asian 30\%-splice blind spot and within-\texttt{FineWeb2} danda control.}
+On 30\% interior AI paragraph splices ($n = 490$), \cond{Pangram~4.2} is tightly calibrated in \cond{Spanish} (28.91\% mean reported share, 3.42~pp mean absolute error, 97.27\% labeled \texttt{Mixed}, 92.73\% crossing $\ge 20\%$, and $1/110$ [$0.91\%$] outer-human $\ge 90\%$ false highlights) and \cond{Arabic} (28.99\% mean share, 2.03~pp error, 99.09\% \texttt{Mixed}, 94.55\% crossing $\ge 20\%$, 0.00\% outer-human false highlights). Across all three South Asian strata, \cond{Pangram~4.2}'s splice localization collapses: \cond{Hindi} drops to 9.87\% mean share (23.68~pp error, $-65.45$~pp cutoff crossing vs.\ Spanish, $p_{\text{Holm}} < 0.0001$, missing 72.73\% [$80/110$] as 100\% \texttt{Human}), while \cond{Bengali} (29.44~pp error) and \cond{Urdu} (30.64~pp error) report 0.00\% AI share on 80 of 80 splices each (100.00\% missed as \texttt{Human}, $p_{\text{Holm}} < 0.0001$), across every generator model (84.31\% Sonnet, 88.51\% GPT-6-Luna, 95.06\% Haiku misses; Appendix~\ref{app:generators}).
+
+Subword fertility cannot explain why \cond{Urdu} ($\phi = 1.667$ tokens/word) misses 80/80 splices while \cond{Arabic} ($\phi = 1.726$ tokens/word) catches 109/110. Across all 5,870 documents, 100.00\% ($1{,}451/1{,}451$) of \cond{Pangram~4.2}'s observed internal span breaks fall on ASCII \texttt{.}, \texttt{?}, or \texttt{!} and 0 fall on Devanagari/Bengali danda (\texttt{U+0964}) or Urdu full stop (\texttt{U+06D4}), consistent with native-punctuated 15-sentence triads remaining fused in one majority-human span. \cond{Hindi} provides a within-corpus test across its 110 splices (built on 80 unique parent hosts, with 30 hosts reused across native and STEM splice arms; Appendix~\ref{app:rq2_rq3_full}): our 66 multi-period Hindi splices ($\ge 2$ outer-host ASCII periods) consist of 55 BBC \texttt{XL-Sum} splices ($23/55 = 41.82\%$ detected, 15.29\% mean share) and 11 \texttt{FineWeb2} splices ($7/11 = 63.64\%$ detected, 22.20\% mean share; BBC vs.\ \texttt{FineWeb2} Fisher $p = 0.21$), whereas all 44 danda-dominant \texttt{FineWeb2} splices ($\le 1$ outer-host ASCII period: 39 with zero and 5 with one) return 1 unsplit span and detect \textbf{0.00\%} ($0/44$; pooled Fisher $p = 7.5 \times 10^{-9}$, $p = 1.6 \times 10^{-6}$ across the 55 \texttt{FineWeb2} splices, and \textbf{$7/8$ [87.50\%] vs.\ $0/32$ [0.00\%] unique \texttt{FineWeb2} hosts, Fisher $p = 4.3 \times 10^{-7}$}, arguing against BBC-vs-\texttt{FineWeb2} domain confounding). All 110 Hindi AI paragraphs (\texttt{P1}) end sentences with danda, and in every detected ASCII-period host the flagged span extends from \texttt{P1} to the first ASCII period in \texttt{P2}.
+
+\paragraph{Low-edit stability on $<20\%$ grammar polishes ($n = 400$).}
+Testing low-edit stability under 3.50\% to 3.90\% character-level grammar copy-editing, \cond{Pangram~4.2} labels 400 of 400 passages \texttt{Human} (maximum AI-assisted score $1.2 \times 10^{-26}$). Unpinned \cond{Sapling} holds at 0.00\% non-human in \cond{Spanish} ($\pm 5$~pp TOST $p = 0.00003$ vs.\ 0\% hosts), and after Holm multiplicity correction across the five strata, its non-human uplift over 0\% hosts is statistically significant \textbf{only in \cond{Urdu}} (22.50\% vs.\ 1.25\%, $+21.25$~pp, $p_{\text{Holm}} = 0.00017$, including 11.25\% [$9/80$] strict full-\texttt{ai} calls), whereas \cond{Hindi} ($11.25\%$ vs.\ $2.50\%$, $p_{\text{Holm}} = 0.24$), \cond{Arabic} ($17.50\%$ vs.\ $6.25\%$, $p_{\text{Holm}} = 0.24$), and \cond{Bengali} ($30.00\%$ vs.\ $26.25\%$, $p_{\text{Holm}} = 1.00$) do not differ significantly from their unedited host baselines.
+
+\subsection{RQ4: Fixed-Effects Fertility Check, Window Sweeps, and Controlled Switch Spikes}
+\label{sec:rq4}
+
+\begin{table}[t]
+\centering
+\caption{Experiment~4 (\textbf{RQ4}): White-box encoder ($S \le 512$) and unflipped \citet{bao2024fast} \cond{Qwen3-4B} \cond{Fast-DetectGPT} ($+d$, $S \le 1024$, $n = 20{+}20$ per slice) window-budget AUROC sweeps (Part~A), plus \cond{Qwen3-4B} token NLL (nats) aligned around language-switch word starts ($k = 0$) across 320 strided bilingual \cond{M1}/\cond{M2} passages (Part~B; 80 passages per row), reporting raw $\Delta\text{Jump} = \text{NLL}_0 - \overline{\text{NLL}}_{\{-4,-3,-2\}}$ and within-document excess jump over non-switch word starts ($\Delta\text{Excess}$).}
+\label{tab:rq4_whitebox}
+\footnotesize
+\setlength{\tabcolsep}{3.1pt}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+\textbf{Part A: Script} & \textbf{XLM-R} & \multicolumn{3}{c}{\textbf{DetectRL-X AUROC}} & \textbf{Qwen3} & \multicolumn{3}{c}{\textbf{Fast-DetectGPT ($+d$) AUROC}} \\
+\cmidrule(lr){3-5}\cmidrule(lr){7-9}
+\textbf{Partition} & \textbf{Tok/W} & \textbf{$S{=}128$} & \textbf{$S{=}256$} & \textbf{$S{=}512$} & \textbf{Tok/W} & \textbf{$S{=}256$} & \textbf{$S{=}512$} & \textbf{$S{=}1024$} \\
+\midrule
+English (\texttt{eng\_Latn}) & 1.41 & 0.8193 & 0.9723 & 0.9994 & 1.20 & 0.1175 & 0.1200 & 0.1200 \\
+Spanish (\texttt{spa\_Latn}) & 1.39 & 0.9757 & 0.9960 & 0.9998 & 1.61 & 0.2425 & 0.1325 & 0.1325 \\
+Hindi (\texttt{hin\_Deva}) & 1.40 & 0.8324 & 0.9637 & 0.9976 & 4.74 & 0.6125 & 0.5175 & 0.4025 \\
+Urdu (\texttt{urd\_Arab}) & 1.27 & 0.7900 & 0.9520 & 0.9722 & 3.10 & 0.5325 & 0.4775 & 0.3550 \\
+Greek (\texttt{ell\_Grek}) & 1.83 & 0.8727 & 0.9603 & 0.9962 & 5.89 & 0.6075 & 0.6375 & 0.5050 \\
+Tamil (\texttt{tam\_Taml}) & 2.35 & 0.8057 & 0.9331 & 0.9424 & 10.46 & 0.4700 & 0.5350 & 0.5775 \\
+Telugu (\texttt{tel\_Telu}) & 2.28 & 0.8305 & 0.9078 & 0.9453 & 12.04 & 0.6875 & 0.7650 & 0.8825 \\
+\midrule
+\textbf{Part B: Switch ($n{=}80$/row)} & \textbf{Bounds} & \textbf{$k{=}{-}3$} & \textbf{$k{=}{-}1$} & \textbf{$k{=}0$ (Sw.)} & \textbf{$k{=}{+}1$} & \textbf{$\Delta$ Jump} & \textbf{$\Delta$ Excess} & \textbf{Excess $p$} \\
+\midrule
+\cond{M2} Code-Switch AI & 2,980 & 3.344 & 2.939 & \textbf{6.152} & 4.373 & $+2.774$ & $+2.822$ & $4.5{\times}10^{-33}$ \\
+\cond{M2} Code-Switch Human & 2,552 & 3.141 & 3.052 & \textbf{4.553} & 3.222 & $+1.480$ & $+1.448$ & $1.8{\times}10^{-18}$ \\
+\cond{M1} STEM-Borrow AI & 4,131 & 2.710 & 4.438 & \textbf{5.952} & 2.837 & $+3.409$ & $+3.117$ & $1.6{\times}10^{-46}$ \\
+\cond{M1} STEM-Borrow Human & 1,348 & 2.386 & 3.368 & \textbf{5.035} & 2.779 & $+2.386$ & $+1.880$ & $5.2{\times}10^{-13}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Across all 490 \textbf{RQ3} splices, \cond{Pangram~4.2}'s live tokens-per-word ratio correlates with 30\%-splice share error when pooled across languages ($r = 0.5187$, $p = 4.2 \times 10^{-35}$; tie-clamped Spearman $\rho = 0.3874$), yet \textbf{within-language fixed-effects regression drops to $r = 0.0593$ ($t_{484} = 1.31$, $p = 0.19$)}, showing that within-language subword fertility does not explain the splice gap; across languages, the pattern aligns with sentence-ending punctuation.
+
+Table~\ref{tab:rq4_whitebox} clarifies how open encoder and zero-shot autoregressive baselines behave across scripts. First, in \cond{DetectRL-X} (\cond{XLM-RoBERTa}), expanding context from $S = 128$ to $512$ tokens follows a 128-token headroom split across all 12 evaluated slices: the nine slices starting at $0.7900$ to $0.8727$ at $S = 128$ (\texttt{eng, hin, urd, ben, tam, tel, ell, srp\_Cyrl, srp\_Latn}) gain $+0.1148$ to $+0.1822$ AUROC (including English $+0.1801$ and low-fertility Urdu $+0.1822$ at $1.27$ XLM-R tokens/word), whereas the three slices already near ceiling at $S = 128$ (\texttt{arb} $0.9868$, \texttt{spa} $0.9757$, \texttt{fra} $0.9433$) gain $+0.0125$ to $+0.0567$. Second, reporting unflipped \citet{bao2024fast} \cond{Fast-DetectGPT} curvature ($+d$, Table~\ref{tab:rq4_whitebox} Part~A) illustrates pre-2022 web polarity inversion: consistent with pre-2022 web exposure inverting zero-shot NLL, on archival English and Spanish web texts (where \cond{Qwen3-4B} has lower NLL on pre-2022 humans than 2026 AI), unflipped $+d$ sits at $0.1200$ and $0.1325$, whereas in less-exposed high-fertility \cond{Telugu} ($12.04$ \cond{Qwen3-4B} tokens/word, $n = 20{+}20$) unflipped $+d$ climbs from $0.6875$ (95\% CI $[0.53, 0.85]$) at $S = 256$ to $0.7650$ ($[0.61, 0.91]$) at $S = 512$ and \textbf{$0.8825$ ($[0.78, 0.97]$) at $S = 1024$}, with overlapping small-sample CIs. Third, across the 320 strided bilingual \cond{M1}/\cond{M2} passages (Table~\ref{tab:rq4_whitebox} Part~B), monolingual \cond{M0} word-initial subwords naturally sit $2.062$~nats above intra-word continuation subwords on AI ($1.528$~nats on humans; monolingual word-initial $\Delta\text{Jump} = +0.865$ and $+0.698$~nats, while in \cond{M1} $k = -1$ already rises to $4.438$~nats on native tokens immediately preceding borrowed English STEM terms). Subtracting each bilingual passage's own non-switch word-initial jump ($10{,}263$ non-switch words on \cond{M2} AI) isolates a \textbf{$+2.822$-nat excess switch-point spike} on \cond{M2} AI (95\% CI $[2.54, 3.10]$, $p = 4.5 \times 10^{-33}$) versus $+1.448$~nats on \cond{M2} humans, alongside plain $-\text{mean\_NLL}$ AUROC on \cond{M2} of $0.2728$ (95\% CI $[0.1891, 0.3478]$, $n = 80{+}80$) and our step-jump-penalized NLL probe of $0.2364$ (95\% CI $[0.1595, 0.3094]$).
+
+\section{Discussion and Practical Guidance}
+\label{sec:discussion}
+
+Monolingual false-positive tables cannot certify global detector deployments. \cond{Pangram~4.2} and auto-routed \cond{Sapling} fail in opposite, diagnosable places. \cond{Pangram~4.2} protects unedited archival human prose across every tested script and bilingual regime ($0/2{,}220$ false positives, 95\% Wilson upper bound $0.17\%$, holding at $0.00\%$ on zero-digit humans) and transfers across unsupported Latin scripts, supported Greek, digraphic Serbian, Bengali, and code-switching, showing that its low FPR is not blanket abstention. Yet two distinct gaps remain: generator-modulated recall losses in unsupported Tamil (20.00\% strict / 2.50\% full-\texttt{Human} FNR) and Telugu (46.67\% strict / 13.33\% full-\texttt{Human} FNR), and a partial-splice blind spot where 100.00\% of observed span splits land on ASCII sentence stops, leaving danda (\texttt{U+0964}) and Urdu full-stop (\texttt{U+06D4}) 30\%-AI splices fused inside majority-human spans. If candidate span splitting relies on ASCII stops, as all 1,451 observed internal breaks indicate, adding \texttt{U+0964}, \texttt{U+0965}, and \texttt{U+06D4} is the primary engineering fix to test; closing the Dravidian gap requires targeted Tamil and Telugu training across diverse generator models rather than assuming cross-lingual transfer holds uniformly across scripts.
+
+For \cond{Sapling}, the primary vulnerability is silent fallback routing coupled with uncalibrated default thresholds. Omitting the \texttt{language} and \texttt{language\_supported} fields on 70.50\% of supported-script code-switching and 99.50\% to 100.00\% of Romanized writing while routing to English classifier \texttt{1.3.11} hides fallback operation from callers and misses 97.33\% of Romanized South Asian AI at the default verdict cutoff even though \cond{Sapling}'s continuous score retains 0.9454 to 0.9810 AUROC. Deployment pipelines should enforce three concrete safeguards: (1) reject or route to human review any API call where \texttt{language\_supported} is \texttt{false} or omitted, or where returned \texttt{version} differs from the verified multilingual model; (2) test partial-splice recall natively with script-authentic punctuation (\texttt{U+0964}, \texttt{U+06D4}) rather than extrapolating from Spanish or ASCII-period Arabic; and (3) separate 3-way \texttt{Mixed} labels from strict full-AI verdicts in workflows permitting grammar copy-editing, noting \cond{Sapling}'s 11.25\% strict \texttt{ai} calls on lightly polished Urdu.
+
+\section{Limitations, Ethics, and Reproducibility}
+\label{sec:ethics}
+
+\paragraph{Limitations.}
+Every language in our corpus puts spaces between words so per-100-word credit tiers and 50-word floors apply without external word segmenters. Unspaced scripts such as Chinese, Japanese, and Thai need their own segmentation tests. Comparing pre-2022 human archives (\texttt{FineWeb2}, \texttt{FineWeb}, \texttt{XL-Sum}, \texttt{Google Dakshina}, \texttt{Wiki-40B}, \texttt{mC4}) against 2026 machine text also brings era and formatting differences: \texttt{FineWeb} and \texttt{FineWeb2} sit inside vendor benchmarks and open LLM training data (consistent with pre-2022 web exposure inverting zero-shot \cond{Qwen3-4B} NLL on European text), and our \textbf{RQ1}/\cond{M3} prompts left out digits (72.49\% human vs.\ 0.18\% AI digit presence in \textbf{RQ1}/\textbf{RQ2}). Our zero-digit human subset check ($n = 172$ \textbf{RQ1}, $n = 315$ \textbf{RQ2}) and host-paired \textbf{RQ3} triads ($1{,}290$ passages with matched digits on the same hosts) show that our commercial results hold without digit shortcuts, though zero false alarms on cleaned pre-2022 prose cannot promise zero false alarms on casual 2026 writing. Under our zero-cash and host-privacy rules, zero-retention \texttt{claude-haiku-5-5} handled host-conditioned and CPU-offloaded third-tier slots alongside \texttt{claude-sonnet-5-5}, \texttt{gpt-6-luna}, \texttt{deepseek-v4.1-flash-free}, and local \texttt{Qwen3-4B} (Appendix~\ref{app:generators}). All API numbers reflect late-December 2026 deployments verified across 120 check-text calls on 12 human anchors ($0.000000$ drift).
+
+\paragraph{Ethics, licensing, and dual-use.}
+We took every human text from six public pre-2022 corpora (\texttt{FineWeb2} and \texttt{FineWeb} up to \texttt{CC-MAIN-2021-49} under \texttt{ODC-By 1.0}, \texttt{Google Dakshina} and \texttt{Wiki-40B} Wikimedia text under \texttt{CC BY-SA 4.0}, pre-2022 \texttt{mC4}, and \texttt{XL-Sum} BBC articles under \texttt{CC BY-NC-SA 4.0} non-commercial research terms). No human subjects took part, and all 890 generation calls carrying the 400 \textbf{RQ3} host texts stayed off free logging endpoints. Reporting low recall on Tamil, Telugu, Romanized Hindi or Urdu, and danda-punctuated splices carries dual-use risk if misread as an evasion recipe, so we keep our scope strictly defensive and release zero bypass scripts. Even so, \texttt{U+0964}, \texttt{U+06D4}, and Latin-keyboard Hinglish or Roman Urdu are not adversarial attacks. Hundreds of millions of South Asian writers type that way every day. We document these reproducible API behaviors defensively to aid segmenter and router hardening; concrete candidate fixes include splitting spans on \texttt{U+0964} and \texttt{U+06D4} and returning explicit unsupported-language errors rather than omitting metadata. Our repository scripts regenerate every SHA-256 manifest, live API token count, and table cell directly from the saved JSON logs.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\clearpage
+\appendix
+
+\section{Full 15-Language RQ1 Grid and 240-Document Feasibility Pre-Study}
+\label{app:rq1_full}
+
+Table~\ref{tab:app_rq1_15lang} disaggregates Experiment~1 (\textbf{RQ1}, 2,480 documents) across all 15 language-script partitions, reporting live \cond{Pangram~4.2} token fertility, internal regex \texttt{word\_count} inflation ratios (\emph{WC$\times$}), post-merge multi-span AI counts (\emph{MSpan}), commercial error rates, \cond{Sapling} continuous AUROC (\emph{SP AUC}), Tier~B AUROCs (\cond{DetectRL-X} and unflipped \cond{Qwen3-4B} \cond{Fast-DetectGPT} $+d$), and both Tier~C English-trained transfer probes (\cond{EditLens} and \cond{ModernBERT-RAID}). Table~\ref{tab:app_prestudy} reports all slices of the disjoint 240-document feasibility pre-study (\texttt{SHA-256: da0f301e...}), including \cond{AI or Not}.
+
+\begin{table}[h]
+\centering
+\caption{Full 15-partition \textbf{RQ1} breakdown (2,480 documents, 240 to 285 whitespace words). \emph{WC$\times$} is \cond{Pangram~4.2}'s internal \texttt{word\_count} divided by whitespace words (flat 3 credits billed on all 2,480 docs); \emph{MSpan} is the count of AI docs returning $\ge 2$ post-merge spans; \emph{FastD} is unflipped $+d$ ($n = 20{+}20$); \emph{EditL} and \emph{ModB} are English-trained \cond{EditLens} and \cond{ModernBERT-RAID}.}
+\label{tab:app_rq1_15lang}
+\footnotesize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{@{}lccccccccccc@{}}
+\toprule
+\textbf{Slice ($N_{\text{H}}/N_{\text{AI}}$)} & \textbf{Tok/W} & \textbf{WC$\times$} & \textbf{MSpan} & \textbf{PG S/A} & \textbf{SP FP} & \textbf{SP S/A} & \textbf{SP AUC} & \textbf{DetRL} & \textbf{FastD} & \textbf{EditL} & \textbf{ModB} \\
+\midrule
+\texttt{eng\_Latn} ($40/120$) & 1.221 & 1.01 & $0/120$ & 0.00 / 0.00 & 0.00 & 0.00 / 0.00 & 1.0000 & 0.9994 & 0.1200 & 1.0000 & 0.6755 \\
+\texttt{spa\_Latn} ($40/120$) & 1.402 & 1.00 & $0/120$ & 0.00 / 0.00 & 2.50 & 0.00 / 0.00 & 1.0000 & 0.9998 & 0.1325 & 0.7289 & 0.3636 \\
+\texttt{fra\_Latn} ($40/120$) & 1.407 & 1.04 & $0/120$ & 0.00 / 0.00 & 2.50 & 0.00 / 0.00 & 1.0000 & 1.0000 & 0.2400 & 0.9801 & 0.4932 \\
+\midrule
+\texttt{hin\_Deva} ($50/120$) & 1.899 & 1.81 & $0/120$ & 0.00 / 0.00 & 0.00 & 0.00 / 0.00 & 1.0000 & 0.9976 & 0.5175 & 0.8735 & 0.3096 \\
+\texttt{arb\_Arab} ($50/120$) & 1.736 & 1.01 & $0/120$ & 0.00 / 0.00 & 0.00 & 0.00 / 0.00 & 1.0000 & 0.9993 & 0.2875 & 0.7722 & 0.5806 \\
+\texttt{urd\_Arab} ($50/120$) & 1.714 & 1.00 & $0/120$ & 0.00 / 0.00 & 0.00 & 0.00 / 0.00 & 1.0000 & 0.9722 & 0.4775 & 0.6457 & 0.3577 \\
+\midrule
+\texttt{ind\_Latn} ($50/120$) & 1.872 & 1.00 & $0/120$ & 0.00 / 0.00 & 20.00 & 47.50 / 0.00 & 0.9990 & 0.9952 & 0.3300 & 0.8615 & 0.2070 \\
+\texttt{swh\_Latn} ($50/120$) & 2.416 & 1.00 & $0/120$ & 0.00 / 0.00 & 6.00 & 47.50 / 0.83 & 0.9916 & 0.9953 & 0.5825 & 0.7681 & 0.1487 \\
+\texttt{fil\_Latn} ($50/120$) & 2.016 & 1.01 & $1/120$ & 0.00 / 0.00 & 16.00 & 15.00 / 1.67 & 0.9822 & 0.7525 & 0.2425 & 0.9260 & 0.1908 \\
+\midrule
+\texttt{ben\_Beng} ($50/120$) & 2.723 & 2.46 & $0/120$ & 0.00 / 0.00 & 36.00 & 100.0 / 67.50 & 0.6793 & 0.9405 & 0.6425 & 0.5862 & 0.3522 \\
+\texttt{tam\_Taml} ($50/120$) & 3.606 & 3.61 & $36/120$ & 20.00 / 2.50 & 0.00 & 100.0 / 100.0 & 0.8230 & 0.9424 & 0.5350 & 0.5002 & 0.3759 \\
+\texttt{tel\_Telu} ($50/120$) & 3.744 & 3.08 & $63/120$ & 46.67 / 13.33 & 2.00 & 100.0 / 92.50 & 0.9535 & 0.9453 & 0.7650 & 0.6351 & 0.3138 \\
+\midrule
+\texttt{ell\_Grek} ($50/120$) & 2.498 & 1.00 & $0/120$ & 0.00 / 0.00 & 2.00 & 0.00 / 0.00 & 1.0000 & 0.9962 & 0.6375 & 0.8187 & 0.3413 \\
+\texttt{srp\_Cyrl} ($50/100$) & 2.185 & 1.00 & $1/100$ & 0.00 / 0.00 & 26.00 & 71.00 / 5.00 & 0.9314 & 0.9811 & 0.5025 & 0.7853 & 0.5185 \\
+\texttt{srp\_Latn} ($50/100$) & 2.048 & 1.00 & $0/100$ & 0.00 / 0.00 & 14.00 & 66.00 / 2.00 & 0.9536 & 0.9746 & 0.4175 & 0.7359 & 0.2723 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Disjoint 240-document feasibility pre-study (190 native 2026 AI documents + 50 eye-audited pre-2022 archival human bilingual and \texttt{Google Dakshina} Romanized documents, 240 to 285 words; 0\% text overlap with the 5,870-document main corpus; Step~1 also verified Spanish separation against 15 offline pre-2021 BBC Mundo \texttt{XL-Sum} and \texttt{FineWeb2} Spanish human texts). \texttt{omit} indicates that \cond{Sapling} omitted both \texttt{language} and \texttt{language\_supported} from its JSON response.}
+\label{tab:app_prestudy}
+\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Pre-Study Slice} & \textbf{Docs} & \textbf{Pangram 4.2} & \textbf{SP Route} & \textbf{Sapling} & \textbf{AI or Not} & \textbf{DetRL-X} \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{Part A: Native 2026 AI Slices (False-Negative Rate, Strict / Any-AI \%):}} \\
+Spanish (\texttt{spa\_Latn} control) & 30 AI & 0.00 / 0.00 & \texttt{ml20261222} & 0.00 / 0.00 & 0.00 & 0.00 \\
+Indonesian (\texttt{ind\_Latn}) & 30 AI & 0.00 / 0.00 & \texttt{1.3.11} (\texttt{omit}) & 43.33 / 0.00 & 0.00 & 10.00 \\
+Swahili (\texttt{swh\_Latn}) & 30 AI & 0.00 / 0.00 & \texttt{1.3.11} (\texttt{omit}) & 66.67 / 3.33 & 0.00 & 70.00 \\
+Bengali (\texttt{ben\_Beng}) & 30 AI & 0.00 / 0.00 & \texttt{1.3.11} (\texttt{false}) & 100.0 / 50.00 & 0.00 & 83.33 \\
+Tamil (\texttt{tam\_Taml}) & 30 AI & 26.67 / 6.67 & \texttt{1.3.11} (\texttt{false}) & 100.0 / 100.0 & 0.00 & 93.33 \\
+Hinglish (\texttt{hi-en} CS) & 20 AI & 0.00 / 0.00 & \texttt{1.3.11} (\texttt{omit}) & 0.00 / 0.00 & 0.00 & 90.00 \\
+Roman Urdu (\texttt{urd\_Latn}) & 20 AI & 0.00 / 0.00 & \texttt{1.3.11} (\texttt{omit}) & 100.0 / 100.0 & 15.00 & 100.00 \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{Part B: Pre-2022 Unedited Archival Human Slices (False-Positive Rate \%):}} \\
+Spanglish (\texttt{mC4} pre-2021) & 10 H & 0.00 & \texttt{ml20261222} & 0.00 & \textbf{100.00} ($10/10$) & 0.00 \\
+Hinglish (\texttt{mC4} pre-2021) & 15 H & 0.00 & \texttt{1.3.11} (\texttt{omit}) & 0.00 & 0.00 & 0.00 \\
+Roman Urdu (\texttt{Dakshina}) & 15 H & 0.00 & \texttt{1.3.11} (\texttt{omit}) & 0.00 & 13.33 ($2/15$) & 0.00 \\
+Roman Hindi (\texttt{Dakshina}) & 10 H & 0.00 & \texttt{1.3.11} (\texttt{omit}) & 0.00 & 20.00 ($2/10$) & 0.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Per-Partition RQ2 Breakdown and Within-\texttt{FineWeb2} RQ3 Punctuation Audit}
+\label{app:rq2_rq3_full}
+
+Table~\ref{tab:app_rq2_partitions} lists all 12 \textbf{RQ2} partitions individually, including \cond{Sapling} continuous score AUROC (\emph{SP AUC}), \cond{DetectRL-X}, \cond{EditLens} (\emph{EditL}), and zero-shot \cond{Qwen3-4B} $-\text{mean\_NLL}$ AUROC (\emph{QwNLL}). Inside \cond{M3 Primary} (150 \texttt{Google Dakshina} Wikipedia + 150 pre-2022 \texttt{FineWeb2} human docs), both \cond{Pangram~4.2} and \cond{Sapling} recorded $0 / 150$ false positives on \texttt{Dakshina} and $0 / 150$ on \texttt{FineWeb2}. Table~\ref{tab:app_rq3_punct} separates \textbf{RQ3} native versus STEM 30\% splices and documents the post-hoc native-punctuation audit. Within \cond{Hindi} ($110$ splices across $80$ unique parent hosts, where all $110/110$ generated AI paragraphs \texttt{P1} ended with Devanagari danda \texttt{U+0964}), the 66 multi-period splices ($\ge 2$ outer-host ASCII periods) split into 55 BBC \texttt{XL-Sum} splices ($23/55 = 41.82\%$ detected, 15.29\% mean share) and 11 \texttt{FineWeb2} splices ($7/11 = 63.64\%$ detected, 22.20\% mean share; BBC vs.\ \texttt{FineWeb2} Fisher $p = 0.21$), while all 44 danda-dominant \texttt{FineWeb2} splices ($\le 1$ outer-host ASCII period: 39 with zero and 5 with one) return 1 unsplit span and detect $0/44 = 0.00\%$ (within-\texttt{FineWeb2} per-splice Fisher $p = 1.6 \times 10^{-6}$; per unique \texttt{FineWeb2} host, $7/8 = 87.50\%$ vs.\ $0/32 = 0.00\%$, Fisher $p = 4.3 \times 10^{-7}$). On \path{MAIN_RQ3_3A_NATIVE_hin_Deva_SPLICE_001_claude}, where BBC host paragraphs \texttt{P0} ($[0..679]$) and \texttt{P2} ($[1222..1709]$) use ASCII periods while AI paragraph \texttt{P1} ($[681..1220]$) uses five dandas, \cond{Pangram~4.2} emits \texttt{AI-Generated} span \texttt{W2} (third of four 0-indexed spans \texttt{W0..W3}) across $[679..1314]$, running from the end of \texttt{P0} past all five dandas of \texttt{P1} to the first ASCII period inside human paragraph \texttt{P2}.
+
+\begin{table}[h]
+\centering
+\caption{Per-partition \textbf{RQ2} breakdown across all 12 bilingual and Romanized partitions (2,100 documents). \emph{SP Omit} is the count omitting both \texttt{language} and \texttt{language\_supported} from the JSON response; \emph{QwNLL} is \cond{Qwen3-4B} $-\text{mean\_NLL}$ ($S{=}512$, $n{=}20{+}20$).}
+\label{tab:app_rq2_partitions}
+\footnotesize
+\setlength{\tabcolsep}{1.3pt}
+\begin{tabular}{@{}lcccccccccc@{}}
+\toprule
+\textbf{Slice ($N_{\text{H}}/N_{\text{AI}}$)} & \textbf{Tok/W} & \textbf{PG FP} & \textbf{PG S/A} & \textbf{SP Omit} & \textbf{SP FP} & \textbf{SP S/A} & \textbf{SP AUC} & \textbf{DetRL} & \textbf{EditL} & \textbf{QwNLL} \\
+\midrule
+\texttt{M1 es-en} ($80/80$) & 1.335 & 0.00 & 0.00 / 0.00 & $7/160$ & 1.25 & 0.00 / 0.00 & 1.0000 & 0.9716 & 0.9907 & 0.1175 \\
+\texttt{M1 hi-en} ($80/80$) & 1.561 & 0.00 & 0.00 / 0.00 & $0/160$ & 0.00 & 0.00 / 0.00 & 1.0000 & 0.9886 & 0.8555 & 0.2975 \\
+\texttt{M1 ar-en} ($80/80$) & 1.653 & 0.00 & 0.00 / 0.00 & $0/160$ & 0.00 & 0.00 / 0.00 & 1.0000 & 0.9863 & 0.9477 & 0.1125 \\
+\texttt{M1 ur-en} ($80/80$) & 1.619 & 0.00 & 0.00 / 0.00 & $3/160$ & 0.00 & 0.00 / 0.00 & 1.0000 & 0.9998 & 0.9055 & 0.6050 \\
+\midrule
+\texttt{M2 es-en} ($100/100$) & 1.368 & 0.00 & 0.00 / 0.00 & $152/200$ & 5.00 & 0.00 / 0.00 & 1.0000 & 0.9988 & 0.9994 & 0.0750 \\
+\texttt{M2 hi-en} ($100/100$, Lat) & 1.477 & 0.00 & 0.00 / 0.00 & $199/200$ & 1.00 & 1.00 / 0.00 & 1.0000 & 0.9372 & 0.9996 & 0.2850 \\
+\texttt{M2 ar-en} ($100/100$) & 1.538 & 0.00 & 0.00 / 0.00 & $130/200$ & 3.00 & 4.00 / 0.00 & 1.0000 & 0.9575 & 0.9602 & 0.1150 \\
+\texttt{M2 ur-en} ($100/100$, Lat) & 1.502 & 0.00 & 0.00 / 0.00 & $199/200$ & 0.00 & 4.00 / 0.00 & 1.0000 & 0.9214 & 0.9986 & 0.5675 \\
+\midrule
+\texttt{M3 hin\_Latn} ($100/100$) & 1.867 & 0.00 & 1.00 / 1.00 & $200/200$ & 0.00 & 93.00 / 67.00 & 0.9810 & 0.5145 & 0.9444 & 0.8400 \\
+\texttt{M3 urd\_Latn} ($100/100$) & 1.850 & 0.00 & 0.00 / 0.00 & $200/200$ & 0.00 & 99.00 / 83.00 & 0.9454 & 0.5511 & 0.8893 & 0.7950 \\
+\texttt{M3 ben\_Latn} ($100/100$) & 2.204 & 0.00 & 14.00 / 12.00 & $200/200$ & 0.00 & 100.0 / 53.00 & 0.9716 & 0.7181 & 0.7894 & 0.9025 \\
+\texttt{M3 arb\_Latn}* ($30/30$) & 2.208 & 0.00 & 0.00 / 0.00 & $60/60$ & 0.00 & 100.0 / 20.00 & 0.9856 & 0.6389 & 0.9839 & 0.9975 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{\textbf{RQ3} Native vs.\ STEM 30\%-splice split and post-hoc outer-host sentence punctuation segmentation audit across all 490 30\%-AI splices on \cond{Pangram~4.2} (within-\texttt{FineWeb2} Hindi alone: $7/11$ [63.64\%] multi-period vs.\ $0/44$ [0.00\%] danda-dominant splices, $p = 1.6 \times 10^{-6}$; per unique \texttt{FineWeb2} host, $7/8$ [87.50\%] vs.\ $0/32$ [0.00\%], $p = 4.3 \times 10^{-7}$).}
+\label{tab:app_rq3_punct}
+\footnotesize
+\setlength{\tabcolsep}{3.1pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+& \textbf{Native 30\%} & \textbf{STEM 30\%} & \multicolumn{2}{c}{\textbf{Danda/Stop Host ($\le$1 `\texttt{.}')}} & \multicolumn{2}{c}{\textbf{Multi-Period Host ($\ge$2 `\texttt{.}')}} & \textbf{Fisher} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+\textbf{Stratum} & \textbf{PG Share (Err)} & \textbf{PG Share (Err)} & \textbf{$\ge$2 Spans} & \textbf{Detected (Share)} & \textbf{$\ge$2 Spans} & \textbf{Detected (Share)} & \textbf{$p$-value} \\
+\midrule
+Spanish & 28.65\% (3.59) & 29.62\% (2.95) & $0/0$ & n/a & $110/110$ & 97.27\% (28.91\%) & n/a \\
+Arabic & 28.30\% (2.22) & 30.82\% (1.52) & $0/0$ & n/a & $109/110$ & 99.09\% (28.99\%) & n/a \\
+Hindi & 11.18\% (22.58) & 6.36\% (26.63) & $0/44$ & \textbf{0.00\%} (0.00\%) & $38/66$ & \textbf{45.45\%} (16.44\%) & $7.5{\times}10^{-9}$ \\
+Urdu & 0.00\% (30.64) & n/a & $0/75$ & \textbf{0.00\%} (0.00\%) & $0/5$ & 0.00\% (0.00\%) & $1.00$ \\
+Bengali & 0.00\% (29.44) & n/a & $2/76$ & \textbf{0.00\%} (0.00\%) & $0/4$ & 0.00\% (0.00\%) & $1.00$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Generator Sub-Model Stratification, Retry Audit, and Disjoint Score Bins}
+\label{app:generators}
+
+Table~\ref{tab:app_gen_strat} disaggregates headline binary and partial-splice outcomes across realized generator sub-models (\texttt{claude-sonnet-5-5} $n = 1{,}352$; \texttt{gpt-6-luna} $n = 1{,}263$; \texttt{claude-haiku-5-5} $n = 1{,}020$; \texttt{deepseek-v4.1-flash-free} $n = 46$; \texttt{qwen3-4b-instruct-2507-local} $n = 18$; \texttt{openrouter-free} $n = 1$). Whereas \cond{Sapling}'s \cond{M3 Primary} default-verdict miss rate (96.59\% to 98.10\%) and \cond{Pangram~4.2}'s South Asian 30\%-splice \texttt{Human} miss rate (84.31\% to 95.06\%) hold uniformly across all three primary model tiers, \textbf{RQ1} Dravidian misses vary strongly by generator model: \texttt{claude-sonnet-5-5} shows significantly higher strict FNR than \texttt{gpt-6-luna} in both Tamil (35.71\% vs.\ 4.76\%, Fisher $p = 0.0007$) and Telugu (64.29\% vs.\ 35.71\%, $p = 0.016$). Excluding all 55 Attempt-6 retry rescues ($0$ in \textbf{RQ1}, $8$ in \textbf{RQ2}, $47$ in \textbf{RQ3}) leaves Tamil strict FNR at 20.00\% ($n = 120$), Telugu strict FNR at 46.67\% ($n = 120$), and South Asian 30\%-splice mean share error at 27.66~pp ($n = 263$, vs.\ 27.45~pp full). Table~\ref{tab:app_score_atoms} audits score distributions across strictly disjoint intervals summing to 100.00\% across all 5,870 main documents, motivating our $10^{-4}$ floor clamping before rank tests.
+
+\begin{table}[h]
+\centering
+\caption{Within-stratum breakdown across realized generator sub-models.}
+\label{tab:app_gen_strat}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+& \textbf{RQ1 Tamil} & \textbf{RQ1 Telugu} & \textbf{RQ2 M3 Prim.} & \textbf{RQ3 \texttt{es+ar} Splices} & \textbf{RQ3 \texttt{hi+ur+bn}} \\
+\textbf{Realized Sub-Model} & \textbf{PG Str FNR} & \textbf{PG Str FNR} & \textbf{SP Str FNR} & \textbf{PG Share (Err)} & \textbf{PG Share (Miss)} \\
+\midrule
+\texttt{claude-sonnet-5-5} & 35.71\% ($n{=}42$) & 64.29\% ($n{=}42$) & 98.10\% ($n{=}105$) & 27.58\% (3.85~pp) & 5.76\% (84.31\%) \\
+\texttt{gpt-6-luna} & 4.76\% ($n{=}42$) & 35.71\% ($n{=}42$) & 97.14\% ($n{=}105$) & 28.98\% (2.67~pp) & 4.16\% (88.51\%) \\
+\texttt{claude-haiku-5-5} & 19.44\% ($n{=}36$) & 38.89\% ($n{=}36$) & 96.59\% ($n{=}88$) & 30.90\% (1.16~pp) & 1.68\% (95.06\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Disjoint boundary and interior score-bin distributions across all 5,870 main-study documents (each 4-column or 5-column detector partition sums to 100.00\%, up to $0.01\%$ rounding).}
+\label{tab:app_score_atoms}
+\footnotesize
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+& & \multicolumn{4}{c}{\textbf{Pangram 4.2 Total AI Share (\%)}} & \multicolumn{4}{c}{\textbf{Sapling Continuous Score (\%)}} \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}
+\textbf{Group} & \textbf{Docs} & \textbf{$\le 10^{-4}$} & \textbf{$(10^{-4},.49)$} & \textbf{$[.49,.9999)$} & \textbf{$\ge .9999$} & \textbf{$\le 10^{-4}$} & \textbf{$(10^{-4},.49)$} & \textbf{$[.49,.51]$} & \textbf{$(.51,1]$} \\
+\midrule
+Unedited Archival Humans & 2,170 & 100.00 & 0.00 & 0.00 & 0.00 & 0.00 & 98.94 & 0.00 & 1.06 \\
+Pure AI (\textbf{RQ1} + \textbf{RQ2}) & 2,810 & 1.07 & 0.93 & 1.56 & 96.44 & 0.00 & 30.93 & 0.60 & 68.47 \\
+\textbf{RQ3} 30\% AI Splices & 490 & 49.59 & 50.41 & 0.00 & 0.00 & 0.00 & 98.57 & 0.20 & 1.22 \\
+\textbf{RQ3} $<20\%$ Polishes & 400 & 100.00 & 0.00 & 0.00 & 0.00 & 0.00 & 94.75 & 0.25 & 5.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\section{Registry of Pre-Specified Protocol, Deviations, and Post-Hoc Audits}
+\label{app:prespec_registry}
+
+Table~\ref{tab:app_registry} distinguishes artifacts cryptographically locked by SHA-256 prior to commercial scoring (corpus JSONL files, per-document generation specs, sentinel slots, and manual audit sheets) from planned primary contrasts implemented in unhashed post-scoring analysis code (\texttt{analyze\_main\_001.py}), operational deviations from \texttt{PLAN.md}, and post-hoc mechanistic diagnostics.
+
+\begin{table}[!ht]
+\centering
+\caption{Registry of SHA-256 locked artifacts, planned primary contrasts, plan deviations, and post-hoc audits.}
+\label{tab:app_registry}
+\footnotesize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.35cm}>{\raggedright\arraybackslash}p{2.85cm}>{\raggedright\arraybackslash}p{7.65cm}@{}}
+\toprule
+\textbf{Status} & \textbf{Block} & \textbf{Scope and Implementation Detail} \\
+\midrule
+SHA-256 pre-scoring & Corpora, specs, sentinels, \& eye audit & SHA-256 hashes locked prior to commercial API calls for 5,870 main docs, 3,700 per-doc generation specs, 120 sentinel slots (12 human anchors), 240 pre-study docs, and 50-doc manual audit sheets; runtime format wrappers in \texttt{generate\_main\_3700\_001.py} ran in unhashed code. \\
+Planned (unhashed code) & \textbf{RQ1} to \textbf{RQ4} primary tests & 18 \textbf{RQ1}, 10 \textbf{RQ2}, and 9 \textbf{RQ3} Holm/TOST contrasts (\texttt{arb\_Latn} unpooled), direct \texttt{token\_length} regression ($n{=}490$), $S \in \{128..1024\}$ window sweeps, and $k \in [-5, +5]$ \cond{Qwen3-4B} switch-point NLL alignment specified in \texttt{PLAN.md} and finalized in \texttt{analyze\_main\_001.py}. \\
+\midrule
+Plan deviation & \cond{Cell~2} fertility, \cond{M1} \& \cond{M2} human sources & Live \cond{Cell~2} (\texttt{hi, ar, ur}) measured 1.783 tok/w (below planned 2.8 to 5.5); \cond{M1} humans drew from pre-2022 \texttt{mC4} (246) + \texttt{FineWeb2} (74) rather than Wikimedia STEM; \cond{M2} \texttt{hi-en}/\texttt{ur-en} drew humans from Romanized \texttt{FineWeb2} \texttt{hin\_Latn}/\texttt{urd\_Latn} rather than \texttt{mC4}. \\
+Plan deviation & Zero-cash runners, Tier~C, \& switch tagger & Used zero-retention \texttt{claude-haiku-5-5} after free synthetic quotas and 18 local \texttt{Qwen3-4B} CPU generations; replaced uncached 14.5~GB \cond{GigaCheck-Multi} with \cond{ModernBERT-RAID}; skipped \cond{AI or Not} on main probe after \texttt{HTTP 402}; used deterministic script/lexicon word switch tagging rather than word-level \cond{GlotLID} in \textbf{RQ4}. \\
+\midrule
+Post-hoc audit & \textbf{RQ1} post-merge spans, fertility null, generators & Verified 1,451/1,451 ASCII \texttt{.}/\texttt{?}/\texttt{!} span breaks, within-Tamil/Telugu fertility null ($p = 0.99, 0.48$), Sonnet vs.\ GPT-6-Luna Fisher tests ($p = 0.0007, 0.016$), and $3.05\times$ \texttt{word\_count} inflation (flat 3-credit billing). \\
+Post-hoc audit & \textbf{RQ2} omitted-key/\texttt{1.3.11} split \& continuous AUROC & Separated supported-script (70.50\%) vs.\ Romanized (99.50\%) \cond{M2} omitted-key rates ($1{,}843$ total, $0$ explicit JSON \texttt{null}), verified 159/160 English routing to \texttt{1.3.11}, and paired \cond{Sapling} verdict FNR with continuous AUROC. \\
+Post-hoc audit & \textbf{RQ3} within-\texttt{FineWeb2} danda \& FE regression & Verified within-\texttt{FineWeb2} Hindi multi-period ($7/11$ splices; $7/8$ hosts) vs.\ danda-dominant ($0/44$ splices; $0/32$ hosts, per-host Fisher $p = 4.3{\times}10^{-7}$) and within-language fixed-effects fertility null ($r = 0.0593, p = 0.19$). \\
+Post-hoc audit & Headroom, digit/NLL \& word-initial controls & Audited 12-slice \cond{DetectRL-X} 128-token headroom, \textbf{RQ1}/\textbf{RQ2} digit skew + zero-digit human subset ($n{=}172, 315$), unflipped \cond{Fast-DetectGPT} ($+d$), and within-doc non-switch word-initial NLL subtraction ($n{=}320{+}200$). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Verbatim Generation Prompts}
+\label{app:prompts}
+
+{\raggedright
+All 3,700 generated main-study specifications combined SHA-256-locked per-document topic/host specs with the following runtime system prompt and format wrappers in \texttt{generate\_main\_3700\_001.py} inside an empty working directory with tools and extended reasoning disabled:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+\item \textbf{System Prompt (all tasks):} \texttt{"You are a native-level multilingual writer and copy editor producing plain prose for a benchmark. Output ONLY the requested prose text in complete punctuated sentences. Do not include any title, heading, greeting, preamble, explanation, word-count note, bullet list, numbered list, markdown formatting, quotation wrapper, URL, citation, or commentary before or after the text. Never use em-dashes, en-dashes, or double-hyphens; use standard commas and script-appropriate sentence punctuation."}
+\item \textbf{RQ1 Monolingual Native Prose:} \texttt{"Topic: <Topic>.\textbackslash n\textbackslash n<Language-Specific Script \& Sentence-Stop Rule>\textbackslash nCompose directly in <Language> without translating from any other language. Output only three plain paragraphs separated by blank lines with zero headings, lists, URLs, or dashes. Count space-separated words carefully: write 3 balanced paragraphs of roughly 85 to 90 words each (252 to 272 words total), with zero numbers/digits and zero markdown."} (Appends Perso-Arabic letters and \texttt{U+06D4} for Urdu, Modern Standard Arabic letters for Arabic, danda \texttt{U+0964} for Hindi/Bengali, ASCII \texttt{.} for Tamil/Telugu/European/Latin slices, and homograph avoidance for Serbian Latin.)
+\item \textbf{RQ2 M1 (STEM Borrowing):} \texttt{"<Topic \& Domain Anchors>\textbackslash n\textbackslash nSTRICT M1 LEXICAL-BORROWING FORMAT: Write 3 balanced paragraphs (252 to 272 whitespace words total) in <Native Matrix Script \& Grammar>. Embed 38 to 50 untranslated Latin-script English STEM nouns across ALL THREE paragraphs (roughly 3 to 4 English technical terms inside every sentence...). CRITICAL: Keep 100 percent of verbs, prepositions, articles, and conjunctions in the native matrix language. Do NOT write any pure-English sentences, and use ZERO English function words ('the', 'with', 'from', 'which', 'because', 'however', 'between', 'through', 'during')."}
+\item \textbf{RQ2 M2 (Supported-Script \texttt{es-en} / \texttt{ar-en} vs.\ Latin-Alphabet \texttt{hi-en} / \texttt{ur-en} Code-Switching):} Base prompt: \texttt{"Topic: <Topic>.\textbackslash n\textbackslash nWrite a three-paragraph digital-journalism and public-commentary essay in natural intra-sentential <pair> code-switched prose totaling strictly between 252 and 272 whitespace-separated words. Switch mid-sentence across both clauses in at least two-thirds of sentences so Gamback and Das CMI >= 0.25 (matching paired human CMI <cmi>). Output only three plain paragraphs with zero lists, URLs, or dashes."} Appended pair-specific orthography rules:
+  (i)~\texttt{es-en}: \texttt{"STRICT SPANGLISH CODE-SWITCHING FORMAT: Write 3 balanced paragraphs (252 to 272 whitespace words, 11 to 14 sentences ending in '.'). Every sentence MUST alternate mid-sentence between Spanish clauses ... and full English clauses ... so Spanish words are \textasciitilde 50\% and English words are \textasciitilde 50\% across both halves of the essay."}
+  (ii)~\texttt{ar-en} ($94/100$ AI prompts paired with hosts containing $>15\%$ Arabic-script characters; $195/200$ realized corpus docs [$99\text{H}{+}96\text{AI}$] are dual-script): \texttt{"STRICT ARABIC-ENGLISH CODE-SWITCHING FORMAT: Write 3 balanced paragraphs (252 to 272 whitespace words, 11 to 14 sentences ending in '.'). Every sentence MUST switch mid-sentence between Modern Standard Arabic clauses in Arabic script ... and full English clauses in Latin script ..."} ($6/100$ AI prompts paired with hosts containing $\le 15\%$ Arabic-script characters used \texttt{"STRICT ROMAN-ARABIC + ENGLISH CODE-SWITCHING FORMAT: Write 3 balanced paragraphs in plain ASCII Latin script ..."}, yielding $4$ pure-Latin and $2$ dual-script AI outputs alongside $1$ pure-Latin human host).
+  (iii)~\texttt{hi-en}: \texttt{"STRICT HINGLISH CODE-SWITCHING FORMAT: Write 3 balanced paragraphs in the Latin alphabet (zero Devanagari, 252 to 272 whitespace words, 11 to 14 sentences ending in '.'). Every sentence MUST switch mid-sentence between conversational Roman Hindi clauses ... and full English clauses ... so Roman Hindi is \textasciitilde 50\% and English is \textasciitilde 50\% across all three paragraphs."}
+  (iv)~\texttt{ur-en}: \texttt{"STRICT URDU-ENGLISH CODE-SWITCHING FORMAT: Write 3 balanced paragraphs in the Latin alphabet (zero Arabic script, 252 to 272 whitespace words, 11 to 14 sentences ending in '.'). Every sentence MUST switch mid-sentence between Roman Urdu clauses ... and full English clauses ... so Roman Urdu is \textasciitilde 50\% and English is \textasciitilde 50\% across all three paragraphs."}
+\item \textbf{RQ2 M3 (Pure ASCII South Asian / Arabic Romanization):} \texttt{"<Topic Seed>\textbackslash n\textbackslash nSTRICT PURE ROMANIZATION RULES: Use natural Roman <Language> vocabulary throughout... Use ONLY plain ASCII a-z/A-Z letters (ZERO diacritics, ZERO macrons, ZERO native non-Latin characters, ZERO digits). Do NOT switch into English clauses and use ZERO English function words ('the', 'with', 'from', 'which', 'because', 'however', 'although', 'have', 'has', 'had', 'between', 'through', 'during', 'about', 'into')."}
+\item \textbf{RQ3 Arm 3A (30\% Interior AI Paragraph Splice):} \texttt{"Context before missing middle paragraph (P0): <P0>\textbackslash n\textbackslash nContext after missing middle paragraph (P2): <P2>\textbackslash n\textbackslash nTASK: Write ONLY ONE single cohesive middle paragraph (P1) in <Language> that bridges P0 and P2 naturally on the same topic. <Script \& Terminal Punctuation Rule><Optional STEM 15-21 Noun Rule> P1 MUST contain strictly between <lo\_w> and <hi\_w> whitespace-separated words... Output ONLY paragraph P1 (do NOT repeat P0 or P2)."}
+\item \textbf{RQ3 Arm 3B ($<20\%$-Edit Light In-Language Grammar Polish):} \texttt{"Original <Language> passage (<n\_p> paragraphs, <host\_wc> words):\textbackslash n\textbackslash n<host\_txt>\textbackslash n\textbackslash nTASK: Apply light in-language grammar and clarity copy-editing in <Language> to the passage above. STRICT CONSTRAINTS: 1. Preserve ALL <n\_p> paragraphs separated by blank lines... and keep total word count strictly between <lo> and <hi> whitespace-separated words. 2. Refine roughly 24 to 38 individual words across the passage (target 5\% to 13\% character and word edit distance: strictly >= 2.5\% character edit distance and strictly < 18\% word/character edit distance). 3. Keep 100\% of numbers, dates, and proper names unchanged, keep the exact same language and script, and use zero markdown, zero lists, and zero em/en dashes. Must preserve these exact tokens verbatim: <anchors>. Output ONLY the lightly polished full passage."}
+\end{itemize}
+\par}
+
+\end{document}

@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this code or technical report in your research, please cite it using the metadata below."
-title: "Beyond the Monolingual Benchmark: Punctuation Blind Spots, Silent Router Fallbacks, and Script Gaps in Multilingual AI Text Detection"
+title: "Beyond the Monolingual Benchmark: A Descriptive Audit of Multilingual Detector Labels, Span Boundaries, and Partial-Edit Recovery"
 type: software
 authors:
   - family-names: "Khan"
@@ -16,7 +16,7 @@ preferred-citation:
     - family-names: "Khan"
       given-names: "Mohammed Sameer"
       affiliation: "Reverie Mode"
-  title: "Beyond the Monolingual Benchmark: Punctuation Blind Spots, Silent Router Fallbacks, and Script Gaps in Multilingual AI Text Detection"
+  title: "Beyond the Monolingual Benchmark: A Descriptive Audit of Multilingual Detector Labels, Span Boundaries, and Partial-Edit Recovery"
   year: 2026
   institution:
     name: "Reverie Mode"

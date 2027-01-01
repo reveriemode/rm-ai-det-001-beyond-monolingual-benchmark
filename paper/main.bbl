@@ -23,12 +23,12 @@ Saleh Almohaimeed, Saad Almohaimeed, Mousa Jari, Khaled~A. Alobaid, and Fahad
   {Arabic} text, 2025.
 \newblock arXiv:2511.16690.
 
-\bibitem[{Anonymous submission}(2026)]{must2026span}
-{Anonymous submission}.
+\bibitem[{Anonymous}(2026)]{must2026span}
+{Anonymous}.
 \newblock {MuST}: Multilingual span-level machine-generated text detection.
 \newblock \url{https://openreview.net/forum?id=KSXOVNR6Kw}, 2026.
 \newblock ICLR 2027 Conference Submission 36144, OpenReview:KSXOVNR6Kw;
-  submitted 18 September 2026; accessed 1 January 2027.
+  submitted 18 September 2026.
 
 \bibitem[Bao et~al.(2024)Bao, Zhao, Teng, Yang, and Zhang]{bao2024fast}
 Guangsheng Bao, Yanbin Zhao, Zhiyang Teng, Linyi Yang, and Yue Zhang.

@@ -22,9 +22,9 @@
 
 ## Overview
 
-Single-language web false-positive tables do not establish how AI-text detectors behave across global scripts and partial edits. This descriptive black-box audit measures returned scores and labels on `6,110` constructed or archival passages. It does not estimate performance on natural multilingual writing, reveal commercial router logic, or identify internal detector mechanisms.
+Single-language web false-positive tables leave multilingual, mixed-language, Romanized, and partially edited prose largely untested. This descriptive black-box audit measures returned scores, labels, and metadata across `6,110` pre-2022 archival human and constructed 2026 machine passages under frozen late-2026 detector versions.
 
-**Short answer:** the two commercial APIs showed different operating patterns on this frozen sample. Some languages and partial-edit constructions had many misses, and Sapling metadata was sometimes consistent with an inferred English fallback. Punctuation, generator, source host, prompt, and corpus effects remain entangled. These observations motivate controlled follow-up, not a causal punctuation theory or a universal threshold fix.
+**Short answer:** the two commercial APIs fail in distinct tested slices. `Pangram 4.2` holds zero false positives on the archival human passages yet misses `20.00%` of Tamil and `46.67%` of Telugu strict AI essays and `72.73%` to `100.00%` of Hindi, Bengali, and Urdu 30%-AI splices where sentences end with non-ASCII stops. Auto-routed `Sapling` omits its language-support fields on `70.50%` to `100.00%` of mixed and Romanized slices (often alongside its English classifier version) and misses `97.33%` of primary Romanized South Asian AI text at its default cutoff despite high continuous ranking. Causal punctuation and routing fixes still require controlled validation.
 
 > **New to multilingual detection?** Read the plain-English overview and interactive course on [reveriemode.org/research/ai-detection/001-beyond-monolingual-benchmark](https://reveriemode.org/research/ai-detection/001-beyond-monolingual-benchmark).
 

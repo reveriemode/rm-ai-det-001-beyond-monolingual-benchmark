@@ -21,7 +21,7 @@ These commands spend no money and make no commercial detector calls. If this env
 
 ## 2. Evidence inventory
 
-| Artifact | Retained in this checkout | What it supports |
+| Artifact | Retained in this release | What it supports |
 |---|---|---|
 | `results/main_analysis_results.json` | Aggregate main-study statistics | Headline counts, intervals, and table checks |
 | `results/qwen3_word_initial_control.jsonl` | 520 aggregate NLL control rows, not raw text or response/token observations | Descriptive switch-start comparisons |
@@ -58,4 +58,4 @@ tectonic --keep-logs --keep-intermediates main.tex
 pdftotext -layout main.pdf main.txt
 ```
 
-Run Tectonic from `paper/`; if its dependency cache is empty, it may fetch public font packages. `pdftotext` comes from Poppler. Any regenerated figure should preserve the returned-label definitions and construct-specific limits in the manuscript. No existing arXiv archive should be described as updated unless it is rebuilt and checked separately.
+Run Tectonic from `paper/`; if its dependency cache is empty, it may fetch public font packages. `pdftotext` comes from Poppler. Any regenerated figure should preserve the returned-label definitions and scope boundaries in the manuscript.
